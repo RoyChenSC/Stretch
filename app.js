@@ -1,6 +1,6 @@
 'use strict';
 // 跑步暖身收操：動作內容整理自 YouTube「哲睿Jerry」新手友善特區（暖身、收操）與「光頭神童 李翰暄」動態伸展
-const VERSION = '1.4.1';
+const VERSION = '1.5.0';
 const KEY = 'warmcool-v1';
 const RING = 552.92;          // 2π × 88
 
@@ -24,55 +24,65 @@ const ROUTINES = {
     name: '跑前暖身', videos: ['J', 'S'],
     moves: [
       { name: '扶牆左右擺腿', target: '臀肌・髖關節', mode: 'time', perSide: true, src: [['J', 44], ['S', 383]],
+        why: '坐了一整天，先打開臀肌與髖關節，開跑比較順', warn: '一開始就甩太大、太快；要由小到大、由慢到快', sides: ['先擺右腳', '換擺左腳'], voice: '由小到大',
         cues: ['面向牆或欄杆，雙手扶好站穩', '一腳在身體前方左右擺動', '幅度由小到大、速度由慢到快，可以加一點墊腳'],
         anim: { labels: ['往內擺', '往外擺'], hl: ['nL0'], trace: 'nF', move: 0.7, props: [{ type: 'bar', x1: 56, x2: 144, y: 96 }], poses: [
           P({ feet: [[91, 178], [74, 168]], hands: [[80, 98], [120, 98]] }, FSTAND),
           P({ feet: [[91, 178], [150, 160]], hands: [[80, 98], [120, 98]] }, FSTAND)] } },
       { name: '扶牆前後擺腿', target: '髖關節・腿後側・臀部', mode: 'time', perSide: true, src: [['J', 85], ['S', 367]],
+        why: '換個角度活動髖關節、腿後側與臀部', warn: '身體跟著前後晃；上半身保持直立，只有腿在動', sides: ['先擺右腳', '換擺左腳'], voice: '身體保持直立',
         cues: ['側身扶著牆或欄杆', '外側腳往前、往後擺動抬高', '同樣由小到大、由慢到快，身體保持直立'],
         anim: { labels: ['往前擺', '往後擺'], hl: ['nL0'], trace: 'nF', move: 0.8, props: [{ type: 'bar', x1: 56, x2: 150, y: 92 }], poses: [
           P({ feet: [[100, 178], [158, 128]], hands: [[106, 94], [92, 134]], toe: [0, -20] }),
           P({ feet: [[100, 178], [44, 160]], hands: [[106, 94], [110, 132]], toe: [0, 40] })] } },
       { name: '抱膝墊腳走', target: '臀大肌・腿後側・核心・踝關節', mode: 'time', perSide: false, src: [['J', 146], ['S', 27]],
+        why: '啟動腿後側與臀部，同時練核心和腳踝的穩定', warn: '肚子沒出力，身體歪來歪去', voice: '肚子穩定',
         note: '左右交替往前走（約 10～15 公尺）',
         cues: ['站直，雙手抱住膝蓋往胸口拉', '支撐腳往上墊腳、站穩', '放下往前走一步換邊，肚子穩定不要歪'],
         anim: { labels: ['站直', '抱膝到胸口・墊腳'], hl: ['nL0'], trace: 'nK', move: 0.8, hold: 0.6, poses: [STAND,
           P({ hip: [100, 94], feet: [[100, 178], [112, 126]], toe: [55, 20], hands: [[132, 98], [134, 96]] })] } },
       { name: '抱腳走（臀外側）', target: '臀部外側・髖關節', mode: 'time', perSide: false, src: [['S', 47]],
+        why: '放鬆臀部外側、打開髖關節', warn: '駝背往前彎；身體要站高，把腳拉上來而不是彎腰去抱', voice: '膝蓋朝外', byEye: true,
         note: '左右交替往前走',
         cues: ['抬起一腳，膝蓋朝外、小腿橫在身體前', '雙手抱住小腿與腳踝，往胸口拉', '支撐腳站直，放下往前走一步換邊'],
         anim: { labels: ['站直', '小腿抱到胸前・膝朝外'], hl: ['nL0'], trace: 'nF', move: 0.8, hold: 0.6, poses: [FSTAND,
           P({ hip: [100, 96], feet: [[91, 178], [84, 124]], kb: [1, -1], hands: [[86, 122], [124, 112]] }, FSTAND)] } },
       { name: '行進股四頭伸展', target: '大腿前側・髖屈肌', mode: 'time', perSide: false, src: [['S', 75]],
+        why: '拉開大腿前側，跑步抬腿更順', warn: '膝蓋往外開或身體往前傾；兩膝靠攏、身體站直', voice: '膝蓋朝下', byEye: true,
         note: '左右交替往前走',
         cues: ['一手抓住同側腳背，把腳跟拉向屁股', '另一手往上伸直，身體站高', '膝蓋朝下、不要往外開，放下往前走換邊'],
         anim: { labels: ['站直', '抓腳跟貼屁股・手上舉'], hl: ['nL0'], trace: 'nF', move: 0.8, hold: 0.7, poses: [STAND,
           P({ feet: [[100, 178], [82, 104]], toe: [0, -60], hands: [[108, 30], [80, 116]] })] } },
       { name: '坐姿划船', target: '大腿・小腿後側', mode: 'time', perSide: false, src: [['J', 203], ['S', 7]],
+        why: '熱身大腿、小腿與膝蓋後方的軟組織', warn: '步伐太大會不穩；前後腳距離不要超過一個腳掌', voice: '前腳腳跟著地',
         note: '左右交替往前走',
         cues: ['前腳小步往前，前後腳距離不超過一個腳掌', '前腳腳跟著地、膝蓋打直，後腳微彎、屁股往後坐', '雙手往下划過地面，再往上延伸'],
         anim: { labels: ['手往上延伸', '屁股後坐・手往下划'], hl: ['nL0', 'nL1'], trace: 'nH', move: 1.0, hold: 0.3, poses: [
           P({ hip: [92, 104], t: 10, feet: [[92, 178], [124, 178]], toe: [0, -35], hands: [[106, 4], [110, 4]] }),
           P({ hip: [84, 114], t: 62, feet: [[92, 178], [124, 178]], toe: [0, -35], hands: [[136, 172], [140, 170]] })] } },
       { name: '側弓箭步', target: '大腿內側（內收肌）', mode: 'time', perSide: false, src: [['S', 111]],
+        why: '打開大腿內側（內收肌）', warn: '蹲的那腳膝蓋往內倒；膝蓋要和腳尖同方向', voice: '另一腳伸直', byEye: true,
         note: '左右交替',
         cues: ['雙腳打開約兩倍肩寬，腳尖朝前', '往一側蹲、屁股往後坐，另一腳伸直、腳掌貼地', '感覺伸直腳的大腿內側被拉開，再換邊'],
         anim: { labels: ['雙腳打開', '往一側蹲・另腳伸直'], hl: ['fL0'], trace: 'hip', move: 1.0, hold: 0.5, poses: [
           P({ hip: [100, 103], feet: [[62, 178], [138, 178]], hands: [[94, 134], [106, 134]] }, FSTAND),
           P({ hip: [126, 128], feet: [[62, 178], [138, 178]], hands: [[118, 150], [130, 150]] }, FSTAND)] } },
       { name: '跨欄走（開髖）', target: '髖關節・鼠蹊部', mode: 'time', perSide: false, src: [['S', 187]],
+        why: '活動髖關節的旋轉角度', warn: '抬腳時身體跟著歪斜；上半身保持正、肚子穩定', voice: '身體不要歪', byEye: true,
         note: '左右交替往前走',
         cues: ['想像跨過身旁的欄架：膝蓋抬起往外打開', '由側面繞到前方再放下，往前走一步', '身體保持直立不要歪，換另一腳'],
         anim: { labels: ['站直', '膝蓋往外抬', '繞到前方放下'], hl: ['nL0'], trace: 'nK', move: 0.7, hold: 0.2, loop: true, poses: [FSTAND,
           P({ hip: [100, 97], feet: [[91, 178], [150, 132]], kb: [1, 1], hands: [[78, 128], [124, 126]] }, FSTAND),
           P({ hip: [100, 97], feet: [[91, 178], [116, 132]], kb: [1, 1], hands: [[78, 128], [124, 126]] }, FSTAND)] } },
       { name: '弓箭步轉體', target: '後腿髖關節・胸椎・軀幹', mode: 'time', perSide: false, src: [['J', 288], ['S', 279]],
+        why: '打開後腿髖關節並啟動胸椎，跑步擺手更順', warn: '後腳伸太直反而拉不到；後腳膝蓋微彎往下', voice: '手往上轉',
         note: '左右交替往前',
         cues: ['弓箭步，前腳大腿小腿成 90 度、軀幹打直', '同側手肘往下靠近前腳', '再轉體、手往天空延伸，接著往前換邊'],
         anim: { labels: ['手肘靠近前腳', '轉體・手往上'], hl: ['fL0', 'T'], trace: 'nH', move: 1.0, hold: 0.6, poses: [
           P({ hip: [96, 136], t: 62, feet: [[40, 178], [138, 178]], kb: [-1, -1], toe: [40, 0], hands: [[128, 178], [134, 170]] }),
           P({ hip: [96, 136], t: 12, feet: [[40, 178], [138, 178]], kb: [-1, -1], toe: [40, 0], hands: [[124, 172], [116, 30]] })] } },
       { name: '單腳前後延伸', target: '踝關節・腿後側・臀部・核心', mode: 'time', perSide: true, src: [['J', 379]],
+        why: '一次啟動腳踝、髖關節與核心', warn: '上半身往下掉、後腳勾起來或身體歪斜；側面要成一直線', sides: ['右腳站、左腳往後', '左腳站、右腳往後'], voice: '身體成一直線',
         note: '慢慢往前往後延伸，做到換邊',
         cues: ['單腳站穩，另一腳抬起約 45 度', '身體往前、後腳往後延伸，側面看成一直線', '軀幹正面朝地板不要歪，肚子穩定'],
         anim: { labels: ['單腳站穩', '身體往前・後腳往後'], hl: ['fL0', 'fL1'], trace: 'nF', move: 1.2, hold: 0.8, poses: [
@@ -84,25 +94,30 @@ const ROUTINES = {
     name: '跑後收操', videos: ['C'],
     moves: [
       { name: '直膝前彎', target: '大腿後側・小腿後側', mode: 'time', perSide: false, src: [['C', 58]],
+        why: '放鬆跑完最緊的大腿與小腿後側', warn: '膝蓋彎曲；碰不到腳尖沒關係，膝蓋打直最重要', voice: '膝蓋打直',
         cues: ['雙腳併攏，膝蓋打直往下彎', '碰不到腳尖沒關係，膝蓋打直最重要', '吸氣，吐氣時放鬆再往下一點'],
         anim: { labels: ['膝蓋打直往下彎', '吐氣・摸腳尖'], hl: ['fL0', 'fL1', 'nL0', 'nL1'], trace: 'head', move: 1.6, hold: 1.2, poses: [P({ t: 35, hip: [96, 99], hands: [[110, 138], [112, 138]] }),
           P({ t: 150, hip: [90, 100], hands: [[108, 174], [112, 174]] })] } },
       { name: '交叉步前彎', target: '後腳的大腿後側', mode: 'time', perSide: true, src: [['C', 96]],
+        why: '加強伸展後腳的腿後側', warn: '後腳膝蓋彎曲；前腳要把後腳往後推直', sides: ['右腳在前繞過左腳（拉左腿）', '左腳在前繞過右腳（拉右腿）'], voice: '後腳打直',
         cues: ['前腳繞過後腳，前後交叉', '往下延伸，前腳把後腳往後推直', '感覺後面這隻腿的腿後側被拉開'],
         anim: { labels: ['前後腳交叉', '往下・拉後腳腿後'], hl: ['fL0', 'fL1'], trace: 'head', move: 1.6, hold: 1.2, poses: [
           P({ t: 35, hip: [96, 99], feet: [[90, 178], [110, 178]], hands: [[110, 138], [112, 138]] }),
           P({ t: 148, hip: [92, 100], feet: [[90, 178], [110, 178]], hands: [[110, 174], [114, 174]] })] } },
       { name: '髂脛束側推', target: '大腿外側・臀中肌・臀大肌', mode: 'time', perSide: true, src: [['C', 148]],
+        why: '預防跑者常見的膝蓋外側痛（髂脛束症候群）與髖關節緊繃', warn: '只彎上半身、髖沒有推出去', sides: ['伸展左腳：左腳站穩、右腳往前交叉', '伸展右腳：右腳站穩、左腳往前交叉'], voice: '髖往外推',
         cues: ['要伸展的腳站穩，另一腳往前交叉約兩個腳寬', '一手撐腰，髖部往反方向推出去', '另一手舉過頭往側邊彎，感覺大腿外側連到屁股被拉開'],
         anim: { labels: ['腳交叉・手撐腰', '髖往側推・手過頭側彎'], hl: ['nL0', 'T'], trace: 'nH', move: 1.6, hold: 1.2, poses: [
           P({ hip: [100, 100], feet: [[118, 178], [104, 178]], hands: [[86, 104], [126, 138]], eb: [1, -1] }, FSTAND),
           P({ hip: [116, 100], t: -22, feet: [[118, 178], [104, 178]], hands: [[94, 104], [62, 32]], eb: [1, 1] }, FSTAND)] } },
       { name: '馬步轉肩', target: '大腿內側・下背', mode: 'time', perSide: true, src: [['C', 233]],
+        why: '伸展大腿內側與下背', warn: '支撐手彎曲或憋氣；手肘打直、持續呼吸', sides: ['右肩往左下方壓', '左肩往右下方壓'], voice: '手打直，不要憋氣',
         cues: ['蹲馬步，雙手撐在大腿內側把腿撐開', '一邊肩膀往對側下方壓，支撐手打直', '頭往後看，軀幹往後轉'],
         anim: { labels: ['馬步・手撐大腿', '肩往下壓・回頭看'], hl: ['fL0', 'nL0'], trace: 'head', move: 1.6, hold: 1.2, poses: [
           P({ hip: [100, 130], feet: [[60, 178], [140, 178]], hands: [[70, 142], [130, 142]] }, FSTAND),
           P({ hip: [100, 130], t: -24, head: -15, feet: [[60, 178], [140, 178]], hands: [[70, 142], [130, 142]] }, FSTAND)] } },
       { name: '跪姿弓箭步＋後坐', target: '髖關節・髂腰肌・前腳腿後', mode: 'time', perSide: true, src: [['C', 306]],
+        why: '伸展髖屈肌（髂腰肌），再接著加強前腳的腿後側', warn: '後腳腳尖往內凹會拉錯位置；腳尖朝正前方、軀幹打直', sides: ['右腳在前、左膝著地', '左腳在前、右膝著地'], voice: '腳尖朝前，屁股往前推',
         parts: [
           { name: '屁股往前推', cues: ['後腳膝蓋著地（可墊東西），後腳腳尖朝正前方', '屁股往前推，身體軀幹打直、頭往上', '感覺後腿髖關節被拉開，不要往內凹'],
             anim: { labels: ['跪姿弓箭步', '屁股往前推'], hl: ['fL0'], trace: 'hip', move: 1.6, hold: 1.2, props: [{ type: 'mat', x: 40, w: 50 }], poses: [
@@ -114,16 +129,19 @@ const ROUTINES = {
               P({ hip: [64, 152], t: 66, feet: [[46, 172], [140, 178]], kb: [1, -1], toe: [10, -40], hands: [[140, 170], [144, 168]] })] } },
         ] },
       { name: '翹腳前壓', target: '臀部外側', mode: 'time', perSide: true, src: [['C', 400]],
+        why: '放鬆臀部外側', warn: '屁股坐在地上效果有限；屁股要離地再往前壓', sides: ['右腳翹到左膝上', '左腳翹到右膝上'], voice: '屁股離地',
         cues: ['坐在地上，雙手撐在身後，一腳踩地', '另一腳翹到踩地腳的膝蓋上，屁股離地（坐地上效果有限）', '身體重心往前壓靠近小腿，膝蓋往外壓'],
         anim: { labels: ['坐姿翹腳・手撐後方', '屁股離地・往前壓'], hl: ['nL0'], trace: 'hip', move: 1.6, hold: 1.2, poses: [
           P({ hip: [90, 156], t: -62, feet: [[128, 178], [118, 136]], toe: [0, 0], hands: [[44, 176], [48, 176]] }),
           P({ hip: [100, 146], t: -40, feet: [[128, 178], [120, 132]], toe: [0, 0], hands: [[46, 176], [50, 176]] })] } },
       { name: '股四頭肌伸展', target: '大腿前側', mode: 'time', perSide: true, src: [['C', 447]],
+        why: '大腿前側太緊容易鐵腿或引起髂脛束問題', warn: '太勉強硬壓；做不到就從起跑預備姿勢開始，手慢慢往後移', sides: ['右腳往後折', '左腳往後折'], voice: '慢慢往後，不要硬壓',
         cues: ['坐姿，一腳踩穩，另一腳膝蓋彎曲往後折、腳跟靠近屁股', '雙手往後撐地，身體慢慢往後躺', '太難的話：從起跑預備姿勢開始，手慢慢往後移'],
         anim: { labels: ['坐姿・一腳往後折', '身體往後躺・手撐地'], hl: ['nL0'], trace: 'head', move: 1.6, hold: 1.2, poses: [
           P({ hip: [84, 166], t: -30, feet: [[124, 178], [86, 176]], kb: [-1, -1], toe: [0, 180], hands: [[52, 178], [56, 178]] }),
           P({ hip: [84, 168], t: -58, feet: [[124, 178], [86, 176]], kb: [-1, -1], toe: [0, 180], hands: [[34, 178], [38, 178]] })] } },
       { name: '扶牆小腿伸展', target: '小腿・跟腱', mode: 'time', perSide: true, src: [['C', 510]],
+        why: '放鬆小腿（比目魚肌、腓腸肌），也能降低足底筋膜炎的機會', warn: '後腳跟離地就沒效果；腳跟盡量往下踩', sides: ['左腳在後（拉左小腿）', '右腳在後（拉右小腿）'], voice: '腳跟踩地',
         cues: ['雙手撐牆，一腳在前、一腳在後', '屁股往前推，後腳跟踩地不要離地', '也可以踩台階或拉筋板，身體往前壓'],
         anim: { labels: ['雙手撐牆', '屁股往前・腳跟踩地'], hl: ['fL1'], trace: 'hip', move: 1.6, hold: 1.2, props: [{ type: 'wall', x: 160, y: 30 }], poses: [
           P({ hip: [104, 102], t: 18, feet: [[64, 178], [126, 178]], hands: [[158, 64], [160, 66]] }),
@@ -266,7 +284,9 @@ function enterSeg(i, lead = '') {
   if (seg.prep) {
     setPhase('prep', seg.prep);
     const how = seg.side === null && seg.move.note ? `，${seg.move.note}` : '';
-    words = lead + (sameMove && seg.side === 1 ? '換邊' : `${i ? '下一個，' : ''}${seg.move.name}${how}`);
+    const tip = seg.move.voice ? `。${seg.move.voice}` : '';
+    words = lead + (sameMove && seg.side === 1 ? `換邊${seg.move.sides ? '，' + seg.move.sides[1] : ''}`
+      : `${i ? '下一個，' : ''}${seg.move.name}${how}${tip}`);
   } else {
     setPhase('go', seg.sec);
     words = lead + (seg.part ? seg.part.name : '開始');
@@ -358,9 +378,11 @@ function render() {
   $$('#pBar i').forEach((el, k) => { el.className = k < seg.mi ? 'done' : k === seg.mi ? 'now' : ''; });
   $('#pTarget').textContent = move.target;
   $('#pName').textContent = move.name;
-  const side = seg.side === null ? '' : seg.side === 0 ? '第一邊' : '第二邊（換邊）';
+  const hint = seg.side !== null && move.sides ? `：${move.sides[seg.side]}` : '';
+  const side = seg.side === null ? '' : (seg.side === 0 ? '第一邊' : '換邊') + hint;
   $('#pSide').textContent = seg.side === null && move.note ? move.note : [side, seg.part ? seg.part.name : ''].filter(Boolean).join('・');
-  $('#pCues').innerHTML = (seg.part ? seg.part.cues : move.cues).map((c) => `<li>${esc(c)}</li>`).join('');
+  $('#pCues').innerHTML = (seg.part ? seg.part.cues : move.cues).map((c) => `<li>${esc(c)}</li>`).join('')
+    + (move.warn ? `<li class="warn">${esc(move.warn)}</li>` : '');
   $('#pVideo').href = srcUrl(move.src[0]);
   setStage(run.rid, seg);
   const main = $('#pMain');
@@ -439,6 +461,10 @@ function renderMoves() {
       <div class="media" data-mi="${k}"></div>
       <ol${m.parts ? ' style="list-style:none;padding-left:4px"' : ''}>${steps}</ol>
       ${m.note ? `<p class="note">${esc(m.note)}</p>` : ''}
+      ${m.sides ? `<p class="note">左右順序：先${esc(m.sides[0])}，再${esc(m.sides[1])}</p>` : ''}
+      ${m.warn ? `<p class="warn">${esc(m.warn)}</p>` : ''}
+      ${m.why ? `<p class="why"><b>為什麼做</b>：${esc(m.why)}</p>` : ''}
+      ${m.byEye ? '<p class="note">※ 此影片沒有口述，要點依畫面整理</p>' : ''}
       <div class="links">${m.src.map((sv) => `<a href="${srcUrl(sv)}" target="_blank" rel="noopener">▶ ${esc(VIDEOS[sv[0]].who)} ${mmss(sv[1])}</a>`).join('')}</div>
     </article>`;
   }).join('');
