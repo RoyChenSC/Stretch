@@ -1,7 +1,7 @@
 // 離線快取：
 // - 開啟 App 時先連網抓最新版；超過 3 秒還沒回應（訊號差）就先用手機裡的版本，新版在背景下載，下次開啟生效
 // - 同一次開啟的 css／js 跟著頁面用同一個來源，避免新舊檔案混用
-const CACHE = 'warmcool-v5';
+const CACHE = 'warmcool-v6';
 const TIMEOUT = 3000;
 const FOLLOW_MS = 10000;   // 頁面載入後這段時間內的其他檔案，跟隨頁面的來源
 const ASSETS = [
@@ -76,4 +76,12 @@ self.addEventListener('fetch', (e) => {
     // 其他情況：等網路，失敗才用快取
     return net.catch(() => cached || Response.error());
   })());
+});
+
+// 補回快取：同網域（roychensc.github.io）其他 App 的 service worker 可能刪掉本 App 的快取，
+// 頁面每次開啟都會傳 'heal'，缺哪個檔案就重新下載哪個（沒網路時下載失敗就略過）
+self.addEventListener('message', (e) => {
+  if (e.data !== 'heal') return;
+  e.waitUntil(caches.open(CACHE).then((c) => Promise.all(ASSETS.map((url) =>
+    c.match(url).then((hit) => hit || c.add(url).catch(() => {}))))));
 });

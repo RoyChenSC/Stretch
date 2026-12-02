@@ -233,11 +233,14 @@ const FIG = (() => {
   }
 
   let raf = 0;
-  const t0 = performance.now();
+  let last = 0;
   function frame(now) {
+    const dt = last ? Math.min(now - last, 100) : 0;   // 切回畫面時不要一次跳很多
+    last = now;
     document.querySelectorAll('svg.fig').forEach((svg) => {
       if (!svg._anim || svg.getClientRects().length === 0) return;   // 看不到的不畫
-      draw(svg, poseAt(svg._anim, now - t0));
+      if (!svg._paused) svg._ms = (svg._ms || 0) + dt;                // 暫停時停在目前姿勢
+      draw(svg, poseAt(svg._anim, svg._ms || 0));
     });
     raf = requestAnimationFrame(frame);
   }

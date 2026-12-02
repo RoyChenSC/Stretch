@@ -1,8 +1,7 @@
 'use strict';
 // 跑步暖身收操：動作內容整理自 YouTube「哲睿Jerry」新手友善特區（暖身、收操）與「光頭神童 李翰暄」動態伸展
-const VERSION = '1.4.0';
+const VERSION = '1.4.1';
 const KEY = 'warmcool-v1';
-const REPS_EST = 60;          // 次數型動作估計秒數（只用來顯示「約幾分鐘」）
 const RING = 552.92;          // 2π × 88
 
 // 影片來源：J＝哲睿Jerry 暖身、C＝哲睿Jerry 收操、S＝光頭神童 李翰暄 動態伸展（無口述，依畫面整理）
@@ -12,7 +11,7 @@ const VIDEOS = {
   C: { id: 'RRvW_NBtjmo', who: '哲睿Jerry', title: '跟著做！可以降低下次受傷風險！收操' },
 };
 
-// mode：time＝計時（秒數依設定）、reps＝做完按「完成」
+// mode：time＝計時（秒數依設定，預設每組 15 秒）
 // perSide：左右各做一次；parts：同一邊連續做的分段（例：弓箭步 → 往後坐）
 // src：[影片代號, 示範開始秒數]；photo：assets/photos/ 有影片截圖
 // anim：小人動畫（fig.js），poses 之間來回補間
@@ -170,7 +169,6 @@ function save() {
 function buildSegs(rid, s = db.settings) {
   const segs = [];
   ROUTINES[rid].moves.forEach((move, mi) => {
-    if (move.mode === 'reps') { segs.push({ mi, move, side: null, pi: 0, part: null, mode: 'time', perSide: false, sec: 0, prep: 0 }); return; }
     const sides = move.perSide ? [0, 1] : [null];
     const parts = move.parts || [null];
     sides.forEach((side) => parts.forEach((part, pi) => {
@@ -181,7 +179,7 @@ function buildSegs(rid, s = db.settings) {
 }
 
 function estimate(rid) {
-  const total = buildSegs(rid).reduce((a, g) => a + (g.mode === 'reps' ? REPS_EST : g.sec + g.prep), 0);
+  const total = buildSegs(rid).reduce((a, g) => a + g.sec + g.prep, 0);
   return Math.max(1, Math.round(total / 60));
 }
 
@@ -241,7 +239,7 @@ async function keepAwake(on) {
 }
 
 // ---------- 跟著做 ----------
-let run = null;   // { rid, segs, i, phase:'prep'|'go'|'reps', endAt, total, left, paused, startedAt, done:Set, lastSec, half }
+let run = null;   // { rid, segs, i, phase:'prep'|'go', endAt, total, left, paused, startedAt, done:Set, lastSec, half }
 let timer = 0;
 
 function startRoutine(rid) {
@@ -265,12 +263,10 @@ function enterSeg(i, lead = '') {
   run.i = i; run.paused = false; run.lastSec = -1; run.half = false;
   const sameMove = i > 0 && prev && prev !== seg && prev.mi === seg.mi;
   let words;
-  if (seg.mode === 'reps') {
-    run.phase = 'reps';
-    words = `${lead}${seg.move.name}，${seg.move.note}`;
-  } else if (seg.prep) {
+  if (seg.prep) {
     setPhase('prep', seg.prep);
-    words = lead + (sameMove && seg.side === 1 ? '換邊' : `${i ? '下一個，' : ''}${seg.move.name}`);
+    const how = seg.side === null && seg.move.note ? `，${seg.move.note}` : '';
+    words = lead + (sameMove && seg.side === 1 ? '換邊' : `${i ? '下一個，' : ''}${seg.move.name}${how}`);
   } else {
     setPhase('go', seg.sec);
     words = lead + (seg.part ? seg.part.name : '開始');
@@ -287,7 +283,7 @@ function setPhase(phase, sec) {
 }
 
 function tick() {
-  if (!run || run.paused || run.phase === 'reps') return;
+  if (!run || run.paused) return;
   const left = run.endAt - Date.now();
   const sec = Math.ceil(left / 1000);
   if (left <= 0) {
@@ -307,7 +303,7 @@ function tick() {
     run.lastSec = sec;
     if (sec <= 3) beep(sec === 1 ? 990 : 880);
     if (run.phase === 'go' && !run.half && run.total >= 14000 && left <= run.total / 2 && left > 4000) {
-      run.half = true; say('吸氣，吐氣放鬆');
+      run.half = true; say(run.rid === 'warm' ? '保持節奏' : '吸氣，吐氣放鬆');
     }
   }
   renderClock();
@@ -320,7 +316,6 @@ function next() {
 
 function togglePause() {
   if (!run) return;
-  if (run.phase === 'reps') { run.done.add(run.i); beep(1320, 200); next(); return; }
   if (run.paused) { run.paused = false; run.endAt = Date.now() + run.left; unlockAudio(); keepAwake(true); }
   else { run.paused = true; run.left = Math.max(0, run.endAt - Date.now()); if (window.speechSynthesis) speechSynthesis.cancel(); }
   render();
@@ -364,27 +359,23 @@ function render() {
   $('#pTarget').textContent = move.target;
   $('#pName').textContent = move.name;
   const side = seg.side === null ? '' : seg.side === 0 ? '第一邊' : '第二邊（換邊）';
-  $('#pSide').textContent = seg.mode === 'reps' || (seg.side === null && move.note) ? move.note : [side, seg.part ? seg.part.name : ''].filter(Boolean).join('・');
+  $('#pSide').textContent = seg.side === null && move.note ? move.note : [side, seg.part ? seg.part.name : ''].filter(Boolean).join('・');
   $('#pCues').innerHTML = (seg.part ? seg.part.cues : move.cues).map((c) => `<li>${esc(c)}</li>`).join('');
   $('#pVideo').href = srcUrl(move.src[0]);
   setStage(run.rid, seg);
   const main = $('#pMain');
-  main.textContent = run.phase === 'reps' ? '完成 ✓' : run.paused ? '繼續' : '暫停';
+  main.textContent = run.paused ? '繼續' : '暫停';
+  // 3. 暫停時動畫也停住
+  const fig = $('#pFig svg.fig');
+  if (fig) fig._paused = run.paused;
   renderClock();
 }
 
 function renderClock() {
   const num = $('#pNum'), ph = $('#pPhase'), ring = $('#pRing');
-  if (run.phase === 'reps') {
-    const m = run.segs[run.i].move;
-    num.textContent = m.big; num.className = m.big.length > 3 ? 'small' : '';
-    ph.textContent = '做完按完成';
-    ring.style.strokeDashoffset = 0;
-    return;
-  }
   const left = run.paused ? run.left : Math.max(0, run.endAt - Date.now());
   num.textContent = Math.ceil(left / 1000); num.className = '';
-  ph.textContent = run.paused ? '已暫停' : run.phase === 'prep' ? '準備' : '秒・配合呼吸';
+  ph.textContent = run.paused ? '已暫停' : run.phase === 'prep' ? '準備' : run.rid === 'warm' ? '秒・保持節奏' : '秒・配合呼吸';
   ring.style.strokeDashoffset = RING * (1 - left / run.total);
 }
 
@@ -566,9 +557,9 @@ $('#pPrev').addEventListener('click', () => {
 $('#pClose').addEventListener('click', () => {
   if (!run) return;
   const wasPaused = run.paused;
-  if (!wasPaused && run.phase !== 'reps') togglePause();
+  if (!wasPaused) togglePause();
   if (confirm('還沒做完，確定要結束嗎？（這次不會記錄）')) { stopRun(); run = null; }
-  else if (!wasPaused && run.phase !== 'reps') togglePause();
+  else if (!wasPaused) togglePause();
 });
 $('#pFigBtn').addEventListener('click', () => {
   figMode = figMode === 'photo' ? 'anim' : 'photo';
@@ -604,7 +595,7 @@ $('#btnClear').addEventListener('click', () => {
 // 切到別的 App 或關螢幕：自動暫停；回來時重新要求螢幕常亮
 document.addEventListener('visibilitychange', () => {
   if (!run) return;
-  if (document.hidden) { if (!run.paused && run.phase !== 'reps') togglePause(); }
+  if (document.hidden) { if (!run.paused) togglePause(); }
   else keepAwake(true);
 });
 if (window.speechSynthesis) speechSynthesis.addEventListener?.('voiceschanged', () => { zhVoice = undefined; });
@@ -615,4 +606,6 @@ FIG.start();
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});
+  // 同網域其他 App 可能清掉本 App 的離線快取 → 每次開啟都請 service worker 檢查並補回
+  navigator.serviceWorker.ready.then((r) => { if (r.active) r.active.postMessage('heal'); }).catch(() => {});
 }
