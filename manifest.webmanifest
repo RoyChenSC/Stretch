@@ -1,0 +1,17 @@
+{
+  "name": "跑步暖身收操",
+  "short_name": "暖身收操",
+  "description": "跑前暖身、跑後收操，跟著計時與語音一步一步做",
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F3F8F7",
+  "theme_color": "#F3F8F7",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

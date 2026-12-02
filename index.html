@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>跑步暖身收操</title>
+<meta name="description" content="跑前暖身、跑後收操，跟著計時與語音一步一步做">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
+<meta name="theme-color" content="#F3F8F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1716" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="暖身收操">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main>
+  <!-- 首頁 -->
+  <section id="view-home" class="view active">
+    <header class="home-head">
+      <h1>跑步暖身收操</h1>
+      <p id="todayInfo"></p>
+    </header>
+
+    <button class="routine warm" data-start="warm">
+      <span class="r-ic"><svg viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.4 1.2-3.9 2.4-5 .2 1.6 1 2.6 2 3 0-3 .3-5.5.6-8z"/></svg></span>
+      <span class="r-txt"><b>跑前暖身</b><small id="metaWarm"></small></span>
+      <span class="r-go">開始</span>
+    </button>
+    <button class="routine cool" data-start="cool">
+      <span class="r-ic"><svg viewBox="0 0 24 24"><path d="M12 2v20M4.5 6.5l15 11M19.5 6.5l-15 11M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5"/></svg></span>
+      <span class="r-txt"><b>跑後收操</b><small id="metaCool"></small></span>
+      <span class="r-go">開始</span>
+    </button>
+
+    <div class="card tips">
+      <div class="card-title">教練提醒</div>
+      <p><b>暖身</b>：照順序做，從小肌群到大肌群、由淺到深。冬天或強度課表前，可以先慢跑幾分鐘提升肌肉溫度。</p>
+      <p><b>收操</b>：隔天痠痛不是乳酸堆積，而是肌肉訓練後的微小破壞。跑完好好伸展，配合呼吸、不要憋氣。</p>
+    </div>
+
+    <footer class="home-foot">
+      <span>內容整理自 YouTube「哲睿Jerry」新手友善特區、「光頭神童 李翰暄」動態伸展</span>
+      <img src="assets/developer.png" alt="開發者 Roy Chen">
+    </footer>
+  </section>
+
+  <!-- 動作 -->
+  <section id="view-moves" class="view">
+    <h1 class="page-title">動作說明</h1>
+    <div class="seg wide" id="moveSeg">
+      <button data-r="warm" class="on">跑前暖身</button>
+      <button data-r="cool">跑後收操</button>
+    </div>
+    <div id="videoCard"></div>
+    <p class="hint src-note">動畫為示意，動作細節請點各動作下方連結看原影片示範。</p>
+    <div id="moveList"></div>
+  </section>
+
+  <!-- 紀錄 -->
+  <section id="view-log" class="view">
+    <h1 class="page-title">紀錄</h1>
+    <div class="totals">
+      <div><small>本週暖身</small><b id="weekWarm"></b></div>
+      <div><small>本週收操</small><b id="weekCool"></b></div>
+      <div><small>連續天數</small><b id="streak"></b></div>
+    </div>
+    <div class="card">
+      <div class="card-title">近 14 天</div>
+      <div class="days" id="days"></div>
+    </div>
+    <div id="logList"></div>
+  </section>
+
+  <!-- 設定 -->
+  <section id="view-set" class="view">
+    <h1 class="page-title">設定</h1>
+    <div class="card">
+      <div class="card-title">計時</div>
+      <div class="set-row"><span>每個伸展停留</span>
+        <div class="seg" data-set="sec"><button data-v="15">15 秒</button><button data-v="20">20 秒</button><button data-v="30">30 秒</button></div></div>
+      <div class="set-row"><span>開始前準備</span>
+        <div class="seg" data-set="prep"><button data-v="3">3 秒</button><button data-v="5">5 秒</button><button data-v="10">10 秒</button></div></div>
+      <p class="hint">影片建議每個動作約 15 秒；想伸展久一點可改 20～30 秒。</p>
+    </div>
+    <div class="card">
+      <div class="card-title">提示</div>
+      <div class="set-row"><span>語音提示</span>
+        <div class="seg" data-set="voice"><button data-v="1">開</button><button data-v="0">關</button></div></div>
+      <div class="set-row"><span>倒數提示音</span>
+        <div class="seg" data-set="beep"><button data-v="1">開</button><button data-v="0">關</button></div></div>
+      <button class="row-btn" id="btnTest"><span>試聽提示</span><small>iPhone 請關閉靜音模式</small></button>
+      <p class="hint">做操時會盡量讓螢幕保持亮著（iPhone 需 iOS 18.4 以上）；切到別的 App 會自動暫停。</p>
+    </div>
+    <div class="card">
+      <div class="card-title">安裝到手機主畫面</div>
+      <p class="hint">iPhone：用 Safari 打開網址 →「分享」→「加入主畫面」。<br>Android：用 Chrome 打開 → 右上角選單 →「安裝應用程式」。<br>紀錄只存在這支手機裡。</p>
+    </div>
+    <div class="card">
+      <button class="row-btn danger" id="btnClear"><span>清除全部紀錄</span><small id="countInfo"></small></button>
+    </div>
+    <footer class="about">
+      <span id="version"></span>
+      <img src="assets/developer.png" alt="開發者 Roy Chen">
+    </footer>
+  </section>
+</main>
+
+<nav class="tabbar" id="tabbar">
+  <button data-view="home" class="on"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/></svg>首頁</button>
+  <button data-view="moves"><svg viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2"/><path d="M5 9l7 1 7-1M12 10v5l-4 6M12 15l4 6"/></svg>動作</button>
+  <button data-view="log"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4"/></svg>紀錄</button>
+  <button data-view="set"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>設定</button>
+</nav>
+
+<!-- 跟著做 -->
+<section class="player" id="player" hidden>
+  <header class="p-head">
+    <button class="icon-btn" id="pClose" aria-label="結束">✕</button>
+    <div class="p-title"><b id="pRoutine"></b><small id="pCount"></small></div>
+    <a class="text-btn" id="pVideo" target="_blank" rel="noopener">看示範</a>
+  </header>
+  <div class="p-bar" id="pBar"></div>
+  <div class="p-body">
+    <div class="p-target" id="pTarget"></div>
+    <h2 class="p-name" id="pName"></h2>
+    <div class="p-side" id="pSide"></div>
+    <div class="stage">
+    <div class="fig-box" id="pFig"><div class="fig-step" id="pStep"></div><button class="fig-btn" id="pFigBtn" hidden>看照片</button></div>
+    <div class="ring-wrap">
+      <svg viewBox="0 0 200 200" class="ring" aria-hidden="true">
+        <circle class="track" cx="100" cy="100" r="88"/>
+        <circle class="prog" id="pRing" cx="100" cy="100" r="88"/>
+      </svg>
+      <div class="ring-txt"><b id="pNum"></b><small id="pPhase"></small></div>
+    </div>
+    </div>
+    <ul class="p-cues" id="pCues"></ul>
+  </div>
+  <div class="p-ctrl">
+    <button id="pPrev" aria-label="上一個"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>上一個</button>
+    <button id="pMain" class="main"></button>
+    <button id="pNext" aria-label="下一個">下一個<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+  </div>
+</section>
+
+<!-- 完成 -->
+<section class="player finish" id="finish" hidden>
+  <div class="f-body">
+    <div class="f-badge"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h2 id="fTitle"></h2>
+    <p id="fInfo"></p>
+    <p class="f-tip" id="fTip"></p>
+  </div>
+  <button class="big-btn" id="fHome">回首頁</button>
+</section>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="fig.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
