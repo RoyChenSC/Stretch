@@ -1,6 +1,6 @@
 'use strict';
 // 跑步暖身收操：動作內容整理自 YouTube「哲睿Jerry」新手友善特區（暖身、收操）與「光頭神童 李翰暄」動態伸展
-const VERSION = '1.5.2';
+const VERSION = '1.5.3';
 const KEY = 'warmcool-v1';
 const RING = 552.92;          // 2π × 88
 

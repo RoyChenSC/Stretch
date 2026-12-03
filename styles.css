@@ -103,8 +103,7 @@ main { max-width: 520px; margin: 0 auto; }
 .move .why { margin: 6px 0 0; font-size: 13px; color: var(--muted); line-height: 1.6; }
 .move .why b { color: var(--text); }
 .p-cues li.warn { color: var(--warn-text); }
-/* 深色模式：主按鈕底色偏亮，白字對比不足 → 改用深色字 */
-@media (prefers-color-scheme: dark) { .p-ctrl .main, .big-btn, .f-badge { color: #111; } }
+
 .move a { display: inline-block; margin-top: 6px; font-size: 13px; color: var(--accent); text-decoration: none; }
 
 /* ---------- 紀錄 ---------- */
@@ -266,3 +265,6 @@ svg.fig .cap { fill: var(--text); font-size: 15px; font-weight: 700; stroke: non
 
 /* 設定頁分段按鈕：外框含 3px 內距，按鈕本身至少 44 */
 .set-row .seg button, .seg.wide button { min-height: 44px; min-width: 44px; }
+
+/* 深色模式：主按鈕底色偏亮，白字對比不足 → 改用深色字（放在檔案最後，避免被前面的 color: #fff 蓋掉） */
+@media (prefers-color-scheme: dark) { .player .p-ctrl .main, .player .big-btn, .player .f-badge { color: #111; } }
