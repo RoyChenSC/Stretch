@@ -232,17 +232,25 @@ const FIG = (() => {
     return lerp(ps[a], ps[b], ease((r - hold) / mv));
   }
 
+  // 系統設定「減少動態效果」：不做連續動作，每 3 秒直接換到下一個步驟姿勢
+  const reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  function stepPose(anim, ms) { return anim.poses[Math.floor(ms / 3000) % anim.poses.length]; }
+
   let raf = 0;
   let last = 0;
   function frame(now) {
     const dt = last ? Math.min(now - last, 100) : 0;   // 切回畫面時不要一次跳很多
     last = now;
+    let drawn = 0;
     document.querySelectorAll('svg.fig').forEach((svg) => {
       if (!svg._anim || svg.getClientRects().length === 0) return;   // 看不到的不畫
       if (!svg._paused) svg._ms = (svg._ms || 0) + dt;                // 暫停時停在目前姿勢
-      draw(svg, poseAt(svg._anim, svg._ms || 0));
+      draw(svg, reduce.matches ? stepPose(svg._anim, svg._ms || 0) : poseAt(svg._anim, svg._ms || 0));
+      drawn++;
     });
-    raf = requestAnimationFrame(frame);
+    // 畫面上沒有動畫（首頁、紀錄、設定）時改成每 0.5 秒檢查一次，省電
+    if (drawn) raf = requestAnimationFrame(frame);
+    else { last = 0; raf = setTimeout(() => requestAnimationFrame(frame), 500); }
   }
   function start() { if (!raf) raf = requestAnimationFrame(frame); }
 

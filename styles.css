@@ -170,7 +170,7 @@ main { max-width: 520px; margin: 0 auto; }
 .ring-txt b { font-size: min(17vw, 10vh, 72px); line-height: 1; font-variant-numeric: tabular-nums; color: var(--phase); }
 .ring-txt b.small { font-size: min(9vw, 6vh, 38px); }
 .ring-txt small { font-size: 14px; color: var(--muted); margin-top: 4px; padding: 0 18px; line-height: 1.35; }
-.p-cues { list-style: none; margin: 0; padding: 0; width: 100%; text-align: left; }
+.p-cues { list-style: none; margin: 0; padding: 0; width: 100%; text-align: left; flex: none; }
 .p-cues li { position: relative; padding: 6px 4px 6px 22px; font-size: 15px; line-height: 1.55; border-top: 1px solid var(--line); }
 .p-cues li:first-child { border-top: 0; }
 .p-cues li::before { content: ""; position: absolute; left: 6px; top: 15px; width: 7px; height: 7px; border-radius: 50%; background: var(--phase); }
@@ -217,8 +217,8 @@ svg.fig .ahead { fill: var(--trail); stroke: none; }
 svg.fig .cap { fill: var(--text); font-size: 15px; font-weight: 700; stroke: none; }
 :root { --hl: #FF4D4D; --trail: #E39B1A; }
 
-.stage { position: relative; width: 100%; margin: 8px 0; flex: none; }
-.fig-box { position: relative; width: 100%; height: min(46vh, 380px); background: var(--surface); border-radius: 20px; box-shadow: var(--shadow); overflow: hidden; display: grid; place-items: center; }
+.stage { position: relative; width: 100%; margin: 8px 0; flex: 1 1 auto; min-height: 130px; max-height: 400px; display: flex; }
+.fig-box { position: relative; width: 100%; flex: 1; min-height: 0; background: var(--surface); border-radius: 20px; box-shadow: var(--shadow); overflow: hidden; display: grid; place-items: center; }
 .fig-box svg.fig, .fig-box img { height: 100%; width: auto; max-width: 100%; }
 .fig-box img { width: 100%; object-fit: cover; }
 .fig-box svg.fig .cap { display: none; }
@@ -240,6 +240,14 @@ svg.fig .cap { fill: var(--text); font-size: 15px; font-weight: 700; stroke: non
 .src-note { margin: -4px 4px 12px; }
 
 /* 矮螢幕（iPhone SE 等）：縮小跟著做畫面 */
+/* 中等高度（iPhone SE 2/3、8：667）：文字稍微縮小，讓動畫框留多一點空間 */
+@media (max-height: 760px) {
+  .p-name { font-size: 24px; }
+  .p-cues li { font-size: 14px; padding: 4px 4px 4px 22px; line-height: 1.45; }
+  .p-cues li::before { top: 12px; }
+  .p-cues li.warn::before { top: 4px; }
+  .stage { margin: 6px 0; }
+}
 @media (max-height: 620px) {
   .p-name { font-size: 22px; }
   .p-side { font-size: 14px; min-height: 20px; }

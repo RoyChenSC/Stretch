@@ -1,6 +1,6 @@
 'use strict';
 // 跑步暖身收操：動作內容整理自 YouTube「哲睿Jerry」新手友善特區（暖身、收操）與「光頭神童 李翰暄」動態伸展
-const VERSION = '1.5.0';
+const VERSION = '1.5.1';
 const KEY = 'warmcool-v1';
 const RING = 552.92;          // 2π × 88
 
@@ -105,7 +105,7 @@ const ROUTINES = {
           P({ t: 35, hip: [96, 99], feet: [[90, 178], [110, 178]], hands: [[110, 138], [112, 138]] }),
           P({ t: 148, hip: [92, 100], feet: [[90, 178], [110, 178]], hands: [[110, 174], [114, 174]] })] } },
       { name: '髂脛束側推', target: '大腿外側・臀中肌・臀大肌', mode: 'time', perSide: true, src: [['C', 148]],
-        why: '預防跑者常見的膝蓋外側痛（髂脛束症候群）與髖關節緊繃', warn: '只彎上半身、髖沒有推出去', sides: ['伸展左腳：左腳站穩、右腳往前交叉', '伸展右腳：右腳站穩、左腳往前交叉'], voice: '髖往外推',
+        why: '預防跑者常見的膝蓋外側痛（髂脛束症候群）與髖關節緊繃', warn: '只彎上半身、髖沒有推出去', sides: ['左腳站穩、右腳往前交叉（伸展左腳）', '右腳站穩、左腳往前交叉（伸展右腳）'], voice: '髖往外推',
         cues: ['要伸展的腳站穩，另一腳往前交叉約兩個腳寬', '一手撐腰，髖部往反方向推出去', '另一手舉過頭往側邊彎，感覺大腿外側連到屁股被拉開'],
         anim: { labels: ['腳交叉・手撐腰', '髖往側推・手過頭側彎'], hl: ['nL0', 'T'], trace: 'nH', move: 1.6, hold: 1.2, poses: [
           P({ hip: [100, 100], feet: [[118, 178], [104, 178]], hands: [[86, 104], [126, 138]], eb: [1, -1] }, FSTAND),
@@ -233,14 +233,22 @@ function pickVoice() {
   return zhVoice;
 }
 // iPhone：語音必須先在「點擊」當下說過一次，之後計時器才能發聲，所以開始時一定在點擊裡呼叫
+// iPhone（WebKit bug 191745）：cancel() 後立刻 speak() 可能整句被吞掉 →
+// 沒在說話就直接說（保持在點擊當下）；正在說話才中斷，稍等 120ms 再說，並呼叫 resume() 保險
+let sayTok = 0;
 function say(text) {
   if (!db.settings.voice || !('speechSynthesis' in window)) return;
+  const tok = ++sayTok;
   try {
-    speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'zh-TW'; u.rate = 1.05;
     const v = pickVoice(); if (v) u.voice = v;
-    speechSynthesis.speak(u);
+    const go = () => {
+      if (tok !== sayTok) return;   // 等待期間又有新的一句，舊的就不說
+      try { speechSynthesis.speak(u); speechSynthesis.resume(); } catch (e) { /* 不支援就不說 */ }
+    };
+    if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); setTimeout(go, 120); }
+    else go();
   } catch (e) { /* 不支援就不說 */ }
 }
 
@@ -337,12 +345,13 @@ function next() {
 function togglePause() {
   if (!run) return;
   if (run.paused) { run.paused = false; run.endAt = Date.now() + run.left; unlockAudio(); keepAwake(true); }
-  else { run.paused = true; run.left = Math.max(0, run.endAt - Date.now()); if (window.speechSynthesis) speechSynthesis.cancel(); }
+  else { run.paused = true; run.left = Math.max(0, run.endAt - Date.now()); sayTok++; if (window.speechSynthesis) speechSynthesis.cancel(); }
   render();
 }
 
 function stopRun() {
   clearInterval(timer); timer = 0;
+  sayTok++;
   if (window.speechSynthesis) try { speechSynthesis.cancel(); } catch (e) { /* 略 */ }
   keepAwake(false);
   $('#player').hidden = true;
