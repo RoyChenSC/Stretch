@@ -1,10 +1,13 @@
 /* ---------- 配色（顏色一律用這裡的變數） ---------- */
 :root {
   --bg: #F3F8F7; --surface: #FFFFFF; --surface-2: #E4EFED;
-  --text: #15302C; --muted: #5F7A75; --line: #D5E4E1;
-  --accent: #0F8A7E; --accent-text: #FFFFFF;
+  --text: #15302C; --muted: #5B7470; --line: #D5E4E1;
+  --accent: #0E7E73; --accent-text: #FFFFFF;
   --warm: #E8622C; --warm-2: #F5A03A; --cool: #1676B8; --cool-2: #35B6C6;
   --danger: #D93F3F;
+  --warn-text: #A05F00; --warn-bg: #FCF0DA;
+  /* 首頁卡片：白字對比 ≥ 4.5（WCAG AA） */
+  --card-warm-1: #C94A16; --card-warm-2: #A8380E; --card-cool-1: #1A7F94; --card-cool-2: #125F9C;
   --shadow: 0 1px 2px rgba(10, 60, 55, .06), 0 6px 18px rgba(10, 60, 55, .08);
   --tabbar-h: calc(env(safe-area-inset-bottom) + 58px);
   --phase: var(--accent);
@@ -17,6 +20,7 @@
     --accent: #3CC7B6; --accent-text: #062420;
     --warm: #F0773F; --warm-2: #E8963A; --cool: #2C8FD3; --cool-2: #2AA3B3;
     --danger: #FF7B72;
+    --warn-text: #F5B544; --warn-bg: #3A2F18;
     --shadow: none;
     color-scheme: dark;
   }
@@ -38,10 +42,10 @@ main { max-width: 520px; margin: 0 auto; }
 .view.active { display: block; }
 
 /* ---------- 共用元件 ---------- */
-.icon-btn { width: 40px; height: 40px; border-radius: 50%; font-size: 20px; line-height: 1; color: var(--muted); flex: none; }
+.icon-btn { width: 44px; height: 44px; border-radius: 50%; font-size: 20px; line-height: 1; color: var(--muted); flex: none; }
 .icon-btn:active { background: var(--surface-2); }
 .seg { display: flex; background: var(--surface-2); border-radius: 12px; padding: 3px; }
-.seg button { padding: 6px 12px; border-radius: 9px; font-size: 14px; color: var(--muted); white-space: nowrap; }
+.seg button { min-height: 40px; padding: 6px 12px; border-radius: 9px; font-size: 14px; color: var(--muted); white-space: nowrap; }
 .seg button.on { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: 0 1px 4px rgba(0, 0, 0, .12); }
 .seg.wide { margin-bottom: 12px; }
 .seg.wide button { flex: 1; padding: 8px 12px; }
@@ -50,7 +54,7 @@ main { max-width: 520px; margin: 0 auto; }
 .hint { font-size: 12px; color: var(--muted); margin: 8px 0 0; line-height: 1.7; }
 .empty { text-align: center; color: var(--muted); padding: 24px 10px; font-size: 14px; }
 .page-title { font-size: 26px; margin: 8px 4px 14px; }
-.text-btn { color: var(--accent); padding: 6px 4px; text-decoration: none; font-size: 15px; }
+.text-btn { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); padding: 6px 4px; text-decoration: none; font-size: 15px; }
 
 /* ---------- 首頁 ---------- */
 .home-head { padding: 8px 4px 6px; }
@@ -62,16 +66,16 @@ main { max-width: 520px; margin: 0 auto; }
   box-shadow: 0 8px 22px rgba(0, 0, 0, .14);
 }
 .routine:active { transform: scale(.98); }
-.routine.warm { background: linear-gradient(135deg, var(--warm-2), var(--warm)); }
-.routine.cool { background: linear-gradient(135deg, var(--cool-2), var(--cool)); }
+.routine.warm { background: linear-gradient(135deg, var(--card-warm-1), var(--card-warm-2)); }
+.routine.cool { background: linear-gradient(135deg, var(--card-cool-1), var(--card-cool-2)); }
 .r-ic { width: 54px; height: 54px; border-radius: 16px; background: rgba(255, 255, 255, .22); display: grid; place-items: center; flex: none; }
 .r-ic svg { width: 32px; height: 32px; stroke-width: 2; }
 .r-txt { flex: 1; min-width: 0; }
 .r-txt b { display: block; font-size: 22px; }
 .r-txt small { display: block; font-size: 13px; opacity: .92; }
 .r-go { flex: none; background: #fff; color: var(--text); font-weight: 700; font-size: 15px; border-radius: 999px; padding: 8px 16px; }
-.routine.warm .r-go { color: var(--warm); }
-.routine.cool .r-go { color: var(--cool); }
+.routine.warm .r-go { color: var(--card-warm-2); }
+.routine.cool .r-go { color: var(--card-cool-2); }
 .routine.done .r-txt b::after { content: " ✓"; }
 .tips p { margin: 0 0 8px; font-size: 14px; line-height: 1.7; }
 .tips p:last-child { margin-bottom: 0; }
@@ -94,12 +98,13 @@ main { max-width: 520px; margin: 0 auto; }
 .move ol { margin: 10px 0 0; padding-left: 22px; font-size: 14px; line-height: 1.7; }
 .move .note { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
 .move .warn { margin: 8px 0 0; padding: 7px 10px 7px 30px; position: relative; font-size: 13px; line-height: 1.6; border-radius: 10px;
-  background: color-mix(in srgb, #F5A623 16%, var(--surface)); color: var(--text); }
+  background: var(--warn-bg); color: var(--text); }
 .move .warn::before, .p-cues li.warn::before { content: "⚠"; position: absolute; left: 9px; top: 6px; width: auto; height: auto; background: none; border-radius: 0; font-size: 13px; }
 .move .why { margin: 6px 0 0; font-size: 13px; color: var(--muted); line-height: 1.6; }
 .move .why b { color: var(--text); }
-.p-cues li.warn { color: #B26A00; }
-@media (prefers-color-scheme: dark) { .p-cues li.warn { color: #F5B544; } }
+.p-cues li.warn { color: var(--warn-text); }
+/* 深色模式：主按鈕底色偏亮，白字對比不足 → 改用深色字 */
+@media (prefers-color-scheme: dark) { .p-ctrl .main, .big-btn, .f-badge { color: #111; } }
 .move a { display: inline-block; margin-top: 6px; font-size: 13px; color: var(--accent); text-decoration: none; }
 
 /* ---------- 紀錄 ---------- */
@@ -121,7 +126,7 @@ main { max-width: 520px; margin: 0 auto; }
 .rec .dot.cool { background: var(--cool); }
 .rec .mid { flex: 1; min-width: 0; }
 .rec .mid small { display: block; color: var(--muted); font-size: 12px; }
-.rec .del { color: var(--muted); width: 36px; height: 36px; border-radius: 50%; flex: none; }
+.rec .del { color: var(--muted); width: 44px; height: 44px; border-radius: 50%; flex: none; }
 .rec .del:active { background: var(--surface-2); }
 
 /* ---------- 設定 ---------- */
@@ -209,8 +214,8 @@ svg.fig .far .shoe { fill: var(--shoe2); }
 :root { --skin: #F3C9A6; --skin2: #DCA883; --shirt: #2A9D8F; --shirt2: #1E776C; --shorts: #33415A; --shorts2: #262F42;
   --shoe: #5C6B80; --shoe2: #48566A; --hair: #2B2A33; }
 @media (prefers-color-scheme: dark) { :root { --shorts: #4A5A78; --shorts2: #36425A; --shoe: #C9D3DE; --shoe2: #9AA6B2; --hair: #15141A; } }
-.player.warm svg.fig { --shirt: var(--warm); --shirt2: color-mix(in srgb, var(--warm) 72%, #000); }
-.player.cool svg.fig { --shirt: var(--cool); --shirt2: color-mix(in srgb, var(--cool) 72%, #000); }
+.player.warm svg.fig { --shirt: var(--warm); --shirt2: #A8441C; }
+.player.cool svg.fig { --shirt: var(--cool); --shirt2: #10558A; }
 svg.fig .hl { stroke: var(--hl); stroke-width: 26; stroke-linecap: round; opacity: .55; }
 svg.fig .trail { fill: none; stroke: var(--trail); stroke-width: 2.2; stroke-dasharray: 5 5; }
 svg.fig .ahead { fill: var(--trail); stroke: none; }
@@ -223,7 +228,7 @@ svg.fig .cap { fill: var(--text); font-size: 15px; font-weight: 700; stroke: non
 .fig-box img { width: 100%; object-fit: cover; }
 .fig-box svg.fig .cap { display: none; }
 .fig-step { position: absolute; left: 12px; top: 10px; right: calc(min(27vw, 17vh, 118px) + 22px); font-size: 17px; font-weight: 700; line-height: 1.35; color: var(--text); text-align: left; z-index: 1; }
-.fig-btn { position: absolute; right: 8px; bottom: 8px; font-size: 13px; padding: 4px 11px; border-radius: 999px; background: rgba(0, 0, 0, .55); color: #fff; }
+.fig-btn { position: absolute; right: 6px; bottom: 6px; display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; padding: 4px 14px; border-radius: 999px; background: rgba(0, 0, 0, .55); color: #fff; }
 .stage .ring-wrap { position: absolute; top: 8px; right: 8px; width: min(27vw, 17vh, 118px); margin: 0; background: var(--surface); border-radius: 50%; }
 .stage .ring circle { stroke-width: 14; }
 .stage .ring-txt b { font-size: min(10vw, 6vh, 42px); }
@@ -236,7 +241,8 @@ svg.fig .cap { fill: var(--text); font-size: 15px; font-weight: 700; stroke: non
 .steps { display: flex; gap: 6px; margin-top: 6px; }
 .steps svg.fig { flex: 1 1 0; min-width: 0; height: auto; aspect-ratio: 200 / 224; border-radius: 12px; background: var(--surface-2); }
 .steps svg.fig .cap { font-size: 19px; }
-.move .links { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.move .links { display: flex; flex-wrap: wrap; gap: 0 14px; }
+.move .links a { display: inline-flex; align-items: center; min-height: 44px; margin-top: 0; }
 .src-note { margin: -4px 4px 12px; }
 
 /* 矮螢幕（iPhone SE 等）：縮小跟著做畫面 */
@@ -257,3 +263,6 @@ svg.fig .cap { fill: var(--text); font-size: 15px; font-weight: 700; stroke: non
   .p-ctrl button { min-height: 48px; }
   .routine { min-height: 92px; padding: 12px 14px; margin: 8px 0; }
 }
+
+/* 設定頁分段按鈕：外框含 3px 內距，按鈕本身至少 44 */
+.set-row .seg button, .seg.wide button { min-height: 44px; min-width: 44px; }
