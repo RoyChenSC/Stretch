@@ -1,6 +1,6 @@
 'use strict';
 // 跑步暖身收操：動作內容整理自 YouTube「哲睿Jerry」新手友善特區（暖身、收操）與「光頭神童 李翰暄」動態伸展
-const VERSION = '1.6.1';
+const VERSION = '1.6.2';
 const KEY = 'warmcool-v1';
 const RING = 552.92;          // 2π × 88
 
@@ -268,8 +268,14 @@ async function keepAwake(on) {
 let run = null;   // { rid, segs, i, phase:'prep'|'go', endAt, total, left, paused, startedAt, done:Set, lastSec, half }
 let timer = 0;
 
+// 跟著做時在瀏覽紀錄加一筆，Android 返回鍵（或手勢返回）會先觸發 popstate，而不是直接離開 App
+let inPlayer = false;
+function enterPlayerState() { if (!inPlayer) { history.pushState({ player: 1 }, ''); inPlayer = true; } }
+function leavePlayerState() { if (inPlayer) { inPlayer = false; history.back(); } }
+
 function startRoutine(rid) {
   unlockAudio();
+  enterPlayerState();
   run = { rid, segs: buildSegs(rid), i: 0, phase: '', endAt: 0, total: 0, left: 0, paused: false,
     startedAt: Date.now(), done: new Set(), lastSec: -1, half: false };
   const p = $('#player');
@@ -361,18 +367,24 @@ function finish() {
   const r = run;
   const dur = Math.round((Date.now() - r.startedAt) / 1000);
   const now = new Date();
-  db.records.push({ id: now.getTime().toString(36) + Math.random().toString(36).slice(2, 6), type: r.rid,
-    date: ymd(now), t: now.getTime(), dur, done: r.done.size, total: r.segs.length });
-  save();
+  // 完成不到一半（例如一路按「下一個」跳過）就不記錄，避免紀錄、本週次數、首頁打勾失真
+  const counted = r.done.size >= Math.ceil(r.segs.length / 2);
+  if (counted) {
+    db.records.push({ id: now.getTime().toString(36) + Math.random().toString(36).slice(2, 6), type: r.rid,
+      date: ymd(now), t: now.getTime(), dur, done: r.done.size, total: r.segs.length });
+    save();
+  }
   stopRun();
   run = null;
   const f = $('#finish');
   f.className = `player finish ${r.rid}`;
-  $('#fTitle').textContent = `${ROUTINES[r.rid].name}完成！`;
-  $('#fInfo').textContent = `用時 ${mmss(dur)}・完成 ${r.done.size}／${r.segs.length} 段`;
-  $('#fTip').textContent = r.rid === 'warm' ? '身體準備好了，出發吧！跑完記得回來收操。' : '辛苦了！好好補充水分，讓肌肉準備下一次訓練。';
+  $('#fTitle').textContent = counted ? `${ROUTINES[r.rid].name}完成！` : `${ROUTINES[r.rid].name}結束`;
+  $('#fInfo').textContent = `用時 ${mmss(dur)}・完成 ${r.done.size}／${r.segs.length} 段`
+    + (counted ? '' : '・完成不到一半，這次不記錄');
+  $('#fTip').textContent = !counted ? '下次試著跟著計時做完，效果會比較好。'
+    : r.rid === 'warm' ? '身體準備好了，出發吧！跑完記得回來收操。' : '辛苦了！好好補充水分，讓肌肉準備下一次訓練。';
   f.hidden = false;
-  say(r.rid === 'warm' ? '暖身完成，出發吧' : '收操完成，辛苦了');
+  say(!counted ? '已結束' : r.rid === 'warm' ? '暖身完成，出發吧' : '收操完成，辛苦了');
   renderHome(); renderLog();
 }
 
@@ -589,18 +601,29 @@ $('#pPrev').addEventListener('click', () => {
   if (k === run.i && k > 0) { k--; while (k > 0 && run.segs[k - 1].mi === run.segs[k].mi) k--; }
   enterSeg(k);
 });
-$('#pClose').addEventListener('click', () => {
-  if (!run) return;
+// 中途結束：先暫停、確認後才結束；回傳是否真的結束
+function confirmEnd() {
+  if (!run) return true;
   const wasPaused = run.paused;
   if (!wasPaused) togglePause();
-  if (confirm('還沒做完，確定要結束嗎？（這次不會記錄）')) { stopRun(); run = null; }
-  else if (!wasPaused) togglePause();
+  if (confirm('還沒做完，確定要結束嗎？（這次不會記錄）')) { stopRun(); run = null; return true; }
+  if (!wasPaused) togglePause();
+  return false;
+}
+$('#pClose').addEventListener('click', () => { if (confirmEnd()) leavePlayerState(); });
+window.addEventListener('popstate', () => {
+  if (!inPlayer) return;
+  inPlayer = false;                       // 這一筆瀏覽紀錄已被返回鍵用掉
+  if (run) {
+    if (confirmEnd()) showView('home');
+    else enterPlayerState();              // 不結束：補回一筆，下次返回還會再問
+  } else if (!$('#finish').hidden) { $('#finish').hidden = true; showView('home'); }
 });
 $('#pFigBtn').addEventListener('click', () => {
   figMode = figMode === 'photo' ? 'anim' : 'photo';
   if (run) setStage(run.rid, run.segs[run.i]);
 });
-$('#fHome').addEventListener('click', () => { $('#finish').hidden = true; showView('home'); });
+$('#fHome').addEventListener('click', () => { $('#finish').hidden = true; showView('home'); leavePlayerState(); });
 
 $('#logList').addEventListener('click', (e) => {
   const b = e.target.closest('[data-del]'); if (!b) return;
