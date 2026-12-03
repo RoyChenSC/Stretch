@@ -101,13 +101,13 @@ const FIG = (() => {
   }
 
   // 動作軌跡：把姿勢之間補間的點連成虛線，尾端加箭頭（來回動作兩端都有箭頭）
-  function tracePath(anim) {
+  function tracePath(anim, uid) {
     const ps = anim.poses;
     const pairs = anim.loop ? ps.map((_, i) => [i, (i + 1) % ps.length]) : ps.slice(0, -1).map((_, i) => [i, i + 1]);
     return pairs.map(([a, b]) => {
       const pt = [];
       for (let i = 0; i <= 16; i++) pt.push(jointOf(solve(lerp(ps[a], ps[b], i / 16)), anim.trace));
-      return `<polyline class="trail" points="${pts(pt)}" marker-end="url(#ah)"${anim.loop ? '' : ' marker-start="url(#ah)"'}/>`;
+      return `<polyline class="trail" points="${pts(pt)}" marker-end="url(#ah${uid})"${anim.loop ? '' : ` marker-start="url(#ah${uid})"`}/>`;
     }).join('');
   }
 
@@ -155,26 +155,29 @@ const FIG = (() => {
     <circle class="blush" cx="-5.8" cy="3.8" r="1.9"/>
     <circle class="blush" cx="5.8" cy="3.8" r="1.9"/>`;
 
+  let seq = 0;
+
   // still：只畫一個姿勢（分解圖用），不畫軌跡
   function create(anim, still) {
     const labels = anim.labels || [];
     anim = { ...anim, poses: anim.poses.map((p, i) => ({ ...p, label: labels[i] ? `${'①②③④'[i]} ${labels[i]}` : '' })) };
     if (still !== undefined) anim = { ...anim, poses: [anim.poses[still]] };
+    const uid = ++seq;   // 每個動畫自己的 ID，避免整頁重複（隱藏頁面裡的同名定義在部分瀏覽器會失效）
     const svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('viewBox', '0 -24 200 224');
     svg.setAttribute('class', 'fig');
     svg.setAttribute('aria-hidden', 'true');
     svg.innerHTML = `<defs>
-        <marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+        <marker id="ah${uid}" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
           <path d="M0 0 L10 5 L0 10 z" class="ahead"/></marker>
-        <filter id="soft" filterUnits="userSpaceOnUse" x="-20" y="-40" width="240" height="260"><feGaussianBlur stdDeviation="3.2"/></filter>
+        <filter id="soft${uid}" filterUnits="userSpaceOnUse" x="-20" y="-40" width="240" height="260"><feGaussianBlur stdDeviation="3.2"/></filter>
       </defs>
       <ellipse class="floor" cx="100" cy="${GROUND + 2}" rx="88" ry="7"/>
       <line class="ground" x1="10" y1="${GROUND + 1}" x2="190" y2="${GROUND + 1}"/>
       ${(anim.props || []).map(propSvg).join('')}
       <ellipse class="shadow" cy="${GROUND + 1.5}" rx="30" ry="3.6"/>
-      ${anim.trace && still === undefined ? tracePath(anim) : ''}
-      <g class="hls" filter="url(#soft)">${(anim.hl || []).map(() => '<line class="hl"/>').join('')}</g>
+      ${anim.trace && still === undefined ? tracePath(anim, uid) : ''}
+      <g class="hls" filter="url(#soft${uid})">${(anim.hl || []).map(() => '<line class="hl"/>').join('')}</g>
       <g class="far arm">${ARM}</g>
       <g class="far leg">${LEG}</g>
       <g class="near leg">${LEG}</g>
@@ -183,6 +186,7 @@ const FIG = (() => {
       <g class="near arm">${ARM}</g>
       <text class="cap" x="6" y="-7"></text>`;
     svg._anim = still === undefined && anim.poses.length > 1 ? anim : null;
+    if (svg._anim) watch(svg);
     svg._still = anim;
     svg._front = anim.poses[0].view === 'front';
     draw(svg, anim.poses[0]);
@@ -271,14 +275,22 @@ const FIG = (() => {
   const reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   function stepPose(anim, ms) { return anim.poses[Math.floor(ms / 3000) % anim.poses.length]; }
 
+  // 會動的動畫都登記起來；IntersectionObserver 標記哪些在畫面上（捲到外面、所在頁面隱藏的都不畫）
+  const live = new Set();
+  const io = 'IntersectionObserver' in window
+    ? new IntersectionObserver((es) => es.forEach((e) => { e.target._vis = e.isIntersecting; }), { rootMargin: '80px 0px' })
+    : null;
+  function watch(svg) { svg._vis = !io; live.add(svg); if (io) io.observe(svg); }
+
   let raf = 0;
   let last = 0;
   function frame(now) {
     const dt = last ? Math.min(now - last, 100) : 0;   // 切回畫面時不要一次跳很多
     last = now;
     let drawn = 0;
-    document.querySelectorAll('svg.fig').forEach((svg) => {
-      if (!svg._anim || svg.getClientRects().length === 0) return;   // 看不到的不畫
+    live.forEach((svg) => {
+      if (!svg.isConnected) { live.delete(svg); if (io) io.unobserve(svg); return; }   // 已移除的動畫
+      if (!svg._vis || (!io && svg.getClientRects().length === 0)) return;          // 看不到的不畫
       if (!svg._paused) svg._ms = (svg._ms || 0) + dt;                // 暫停時停在目前姿勢
       draw(svg, reduce.matches ? stepPose(svg._anim, svg._ms || 0) : poseAt(svg._anim, svg._ms || 0));
       drawn++;

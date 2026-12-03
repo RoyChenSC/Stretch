@@ -278,3 +278,20 @@ svg.fig .cap { fill: var(--text); font-size: 15px; font-weight: 700; stroke: non
 
 /* 深色模式：主按鈕底色偏亮，白字對比不足 → 改用深色字（放在檔案最後，避免被前面的 color: #fff 蓋掉） */
 @media (prefers-color-scheme: dark) { .player .p-ctrl .main, .player .big-btn, .player .f-badge { color: #111; } }
+
+/* 橫向手機（高度 500 以下）：左邊動畫＋倒數，右邊動作名稱與要點 */
+@media (orientation: landscape) and (max-height: 500px) {
+  .player { padding-top: calc(env(safe-area-inset-top) + 2px); padding-left: calc(env(safe-area-inset-left) + 12px); padding-right: calc(env(safe-area-inset-right) + 12px); }
+  .player > * { max-width: 900px; }
+  .p-bar { margin: 2px 0; }
+  .p-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: auto auto auto 1fr;
+    column-gap: 14px; align-items: start; text-align: left; padding: 4px 0; }
+  .p-body > .stage { grid-column: 1; grid-row: 1 / 5; height: 100%; max-height: none; min-height: 0; margin: 0; }
+  .p-target, .p-name, .p-side, .p-cues { grid-column: 2; }
+  .p-name { font-size: 22px; margin: 0; }
+  .p-side { font-size: 14px; min-height: 0; }
+  .p-cues li { font-size: 13px; padding: 3px 4px 3px 20px; line-height: 1.4; }
+  .p-cues li::before { top: 9px; }
+  .p-ctrl { padding-top: 4px; }
+  .p-ctrl button { min-height: 44px; }
+}
