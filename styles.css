@@ -295,3 +295,9 @@ svg.fig .cap { fill: var(--text); font-size: 15px; font-weight: 700; stroke: non
   .p-ctrl { padding-top: 4px; }
   .p-ctrl button { min-height: 44px; }
 }
+
+/* 動作頁：網友留言整理的時間點（每行可點，觸控高度 44） */
+.move .memo { margin-top: 6px; padding: 4px 10px; border-left: 3px solid var(--line); }
+.move .memo span { display: block; font-size: 12px; color: var(--muted); padding-top: 4px; }
+.move .memo a { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; color: var(--text); text-decoration: none; }
+.move .memo a b { color: var(--accent); font-variant-numeric: tabular-nums; min-width: 34px; }
