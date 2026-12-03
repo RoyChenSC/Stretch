@@ -198,7 +198,17 @@ svg.fig { display: block; fill: none; stroke-linecap: round; stroke-linejoin: ro
 svg.fig .ground { stroke: var(--line); stroke-width: 3; }
 svg.fig .prop { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.5; }
 svg.fig .prop.soft { fill: var(--line); stroke: none; }
-svg.fig .floor, svg.fig .shadow, svg.fig .skin, svg.fig .shirt, svg.fig .shorts, svg.fig .shoe, svg.fig .hair { stroke: none; }
+svg.fig .floor, svg.fig .shadow, svg.fig .skin, svg.fig .shirt, svg.fig .shorts, svg.fig .shoe, svg.fig .hair,
+svg.fig .ear, svg.fig .eye, svg.fig .glint, svg.fig .blush { stroke: none; }
+svg.fig .ear { fill: var(--skin2); }
+svg.fig .earin { fill: none; stroke: #C48C69; stroke-width: 0.8; stroke-linecap: round; }
+svg.fig .eye { fill: #2B2A33; }
+svg.fig .glint { fill: #fff; }
+svg.fig .brow { fill: none; stroke: var(--hair); stroke-width: 1.1; stroke-linecap: round; }
+svg.fig .mouth { fill: none; stroke: #B65F4A; stroke-width: 1; stroke-linecap: round; }
+svg.fig .nosel { fill: none; stroke: #CF9673; stroke-width: 0.9; stroke-linecap: round; }
+svg.fig .blush { fill: #F4978E; opacity: .4; }
+svg.fig .collar { fill: none; stroke: rgba(255, 255, 255, .45); stroke-width: 1.6; stroke-linecap: round; }
 svg.fig .floor { fill: var(--surface-2); opacity: .7; }
 svg.fig .shadow { fill: #000; opacity: .12; }
 svg.fig .skin { fill: var(--skin); }

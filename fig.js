@@ -126,6 +126,35 @@ const FIG = (() => {
   const LEG = '<path class="skin thigh"/><path class="skin shin"/><path class="shorts"/><path class="shoe"/>';
   const ARM = '<path class="skin upper"/><path class="skin fore"/><circle class="skin palm" r="3.9"/><path class="shirt sleeve"/>';
 
+  // 頭部（局部座標：頭中心為原點、臉朝 +x、上方為 -y；正面圖臉朝觀看者）
+  const HEAD_SIDE = `
+    <circle class="skin facec" r="10.2"/>
+    <path class="hair back" d="M-8.4,7.6 C-12.8,2.4 -12.4,-8 -4.6,-11.9 C2.4,-14.6 10.6,-11.2 11.2,-4.2 C9.2,-6.2 6.4,-6.9 3.6,-6.5 C0.4,-6 -2.2,-3.8 -3.6,-0.6 C-4.8,2.4 -6,5.6 -8.4,7.6 Z"/>
+    <path class="skin nose" d="M9.4,-1.6 C11.4,0.6 12,2 11.6,2.8 C11.1,3.5 10,3.4 9.4,3.2 Z"/>
+    <ellipse class="ear" cx="-0.8" cy="1.4" rx="2.3" ry="3"/>
+    <path class="earin" d="M-0.8,-0.2 Q0.4,1.4 -0.8,3"/>
+    <ellipse class="eye" cx="5.6" cy="-0.6" rx="1.05" ry="1.45"/>
+    <circle class="glint" cx="5.95" cy="-1.1" r="0.38"/>
+    <path class="brow" d="M3.7,-3.9 Q5.6,-5 7.6,-4.1"/>
+    <path class="mouth" d="M7.2,5.5 Q8.6,6.5 9.8,5.3"/>
+    <circle class="blush" cx="5" cy="3.6" r="1.9"/>`;
+  const HEAD_FRONT = `
+    <ellipse class="ear" cx="-10" cy="1.2" rx="2.2" ry="3"/>
+    <ellipse class="ear" cx="10" cy="1.2" rx="2.2" ry="3"/>
+    <path class="hair back" d="M-10.6,2.6 C-12.2,-6.6 -6.4,-12.6 0,-12.6 C6.4,-12.6 12.2,-6.6 10.6,2.6 C9.6,-2.4 8,-5.2 5.6,-6.6 C2.6,-4.4 -2.6,-4.2 -6.6,-6 C-8.8,-4.2 -10,-1.2 -10.6,2.6 Z"/>
+    <path class="skin facef" d="M-9.4,-2.4 C-9.4,-8.6 -5,-6.4 0,-5.2 C5,-6.8 9.4,-8.6 9.4,-2.4 C9.4,5.6 5.4,10.2 0,10.2 C-5.4,10.2 -9.4,5.6 -9.4,-2.4 Z"/>
+    <path class="hair fringe" d="M-9.8,-3.2 C-9.6,-9.4 -4.2,-11.8 1.2,-11.2 C5.8,-10.6 9.4,-7.6 9.8,-3.2 C7.6,-6.2 4.6,-7 1.6,-6.4 C-1.6,-5.8 -4.6,-6.6 -6.6,-7.8 C-8,-6.6 -9.2,-5.2 -9.8,-3.2 Z"/>
+    <ellipse class="eye" cx="-3.7" cy="0.2" rx="1.05" ry="1.45"/>
+    <ellipse class="eye" cx="3.7" cy="0.2" rx="1.05" ry="1.45"/>
+    <circle class="glint" cx="-3.35" cy="-0.3" r="0.38"/>
+    <circle class="glint" cx="4.05" cy="-0.3" r="0.38"/>
+    <path class="brow" d="M-5.6,-3.2 Q-3.7,-4.3 -1.8,-3.4"/>
+    <path class="brow" d="M1.8,-3.4 Q3.7,-4.3 5.6,-3.2"/>
+    <path class="nosel" d="M0.2,1.4 Q-0.9,3.6 0.5,3.9"/>
+    <path class="mouth" d="M-2.3,6 Q0,7.8 2.3,6"/>
+    <circle class="blush" cx="-5.8" cy="3.8" r="1.9"/>
+    <circle class="blush" cx="5.8" cy="3.8" r="1.9"/>`;
+
   // still：只畫一個姿勢（分解圖用），不畫軌跡
   function create(anim, still) {
     const labels = anim.labels || [];
@@ -149,7 +178,8 @@ const FIG = (() => {
       <g class="far arm">${ARM}</g>
       <g class="far leg">${LEG}</g>
       <g class="near leg">${LEG}</g>
-      <g class="body"><path class="skin neckp"/><path class="shirt torso"/><circle class="hair"/><circle class="skin face"/></g>
+      <g class="body"><path class="skin neckp"/><path class="shirt torso"/><path class="collar"/></g>
+      <g class="headg">${anim.poses[0].view === 'front' ? HEAD_FRONT : HEAD_SIDE}</g>
       <g class="near arm">${ARM}</g>
       <text class="cap" x="6" y="-7"></text>`;
     svg._anim = still === undefined && anim.poses.length > 1 ? anim : null;
@@ -166,7 +196,7 @@ const FIG = (() => {
     svg._q = {
       legs: [limb('.far.leg', ['thigh', 'shin', 'shorts', 'shoe']), limb('.near.leg', ['thigh', 'shin', 'shorts', 'shoe'])],
       arms: [limb('.far.arm', ['upper', 'fore', 'palm', 'sleeve']), limb('.near.arm', ['upper', 'fore', 'palm', 'sleeve'])],
-      neck: g('.neckp'), torso: g('.torso'), hair: g('.hair'), face: g('.face'), shadow: g('.shadow'),
+      neck: g('.neckp'), torso: g('.torso'), collar: g('.collar'), headg: g('.headg'), shadow: g('.shadow'),
       hl: svg.querySelectorAll('.hl'), cap: g('.cap'),
     };
     return svg._q;
@@ -193,17 +223,22 @@ const FIG = (() => {
     });
     // 軀幹：腰比胸窄；正面圖比較寬
     const chest = mix(s.hipC, s.neck, 0.86);
-    Q.torso.setAttribute('d', front ? cap(s.hipC, 11.5, chest, 13.5) : cap(s.hipC, 10, chest, 11.5));
+    if (front) {
+      // 正面：肩寬腰窄的上衣，肩膀圓弧、下擺微彎
+      const u = dirUp(P.t || 0), sd = [-u[1], u[0]], h = s.hipC, sh = mix(s.hipC, s.neck, 0.9);
+      const pt = (b, k, m = 0) => [b[0] + sd[0] * k + u[0] * m, b[1] + sd[1] * k + u[1] * m];
+      const f1 = (p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`;
+      Q.torso.setAttribute('d', `M${f1(pt(h, -11.5, -2))}L${f1(pt(sh, -15, -4))}C${f1(pt(sh, -15.5, 3))} ${f1(pt(sh, -9, 5))} ${f1(pt(sh, 0, 5))}`
+        + `C${f1(pt(sh, 9, 5))} ${f1(pt(sh, 15.5, 3))} ${f1(pt(sh, 15, -4))}L${f1(pt(h, 11.5, -2))}Q${f1(pt(h, 0, -5))} ${f1(pt(h, -11.5, -2))}Z`);
+    } else Q.torso.setAttribute('d', cap(s.hipC, 10, chest, 11.5));
     Q.neck.setAttribute('d', cap(s.neck, 4.2, mix(s.neck, s.head, 0.7), 4));
     // 頭：頭髮在後上方，臉往前偏一點（正面圖頭髮在上方）
-    const up = dirUp((P.t || 0) + (P.head || 0));
-    const fwd = front ? [0, 0] : [-up[1], up[0]];
-    Q.hair.setAttribute('cx', (s.head[0] + up[0] * 1.6 - fwd[0] * 1.6).toFixed(1));
-    Q.hair.setAttribute('cy', (s.head[1] + up[1] * 1.6 - fwd[1] * 1.6).toFixed(1));
-    Q.hair.setAttribute('r', '11.6');
-    Q.face.setAttribute('cx', (s.head[0] - up[0] * 1.2 + fwd[0] * 1.2).toFixed(1));
-    Q.face.setAttribute('cy', (s.head[1] - up[1] * 1.2 + fwd[1] * 1.2).toFixed(1));
-    Q.face.setAttribute('r', '10.2');
+    // 頭：跟著軀幹角度（加上回頭的角度）旋轉；正面圖的回頭用小角度歪頭表示
+    const ang = (P.t || 0) + (P.head || 0) * (front ? 0.6 : 1);
+    Q.headg.setAttribute('transform', `translate(${s.head[0].toFixed(1)} ${s.head[1].toFixed(1)}) rotate(${ang.toFixed(1)})`);
+    // 領口：上衣頂端一道淺色弧線
+    const nb = mix(s.hipC, s.neck, 0.93), up2 = dirUp(P.t || 0), sd = [-up2[1], up2[0]], w = front ? 6 : 4.5;
+    Q.collar.setAttribute('d', `M${(nb[0] - sd[0] * w).toFixed(1)},${(nb[1] - sd[1] * w).toFixed(1)} Q${(nb[0] + up2[0] * -2.5).toFixed(1)},${(nb[1] + up2[1] * -2.5).toFixed(1)} ${(nb[0] + sd[0] * w).toFixed(1)},${(nb[1] + sd[1] * w).toFixed(1)}`);
     Q.shadow.setAttribute('cx', s.hipC[0].toFixed(1));
     // 伸展部位：柔和光暈
     const ids = (svg._anim || svg._still || {}).hl || [];
