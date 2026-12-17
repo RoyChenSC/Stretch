@@ -1,6 +1,6 @@
 'use strict';
 // 跑步暖身收操：動作內容整理自 YouTube「哲睿Jerry」新手友善特區（暖身、收操）與「光頭神童 李翰暄」動態伸展
-const VERSION = '1.6.4';
+const VERSION = '1.6.5';
 const KEY = 'warmcool-v1';
 const RING = 552.92;          // 2π × 88
 
@@ -244,6 +244,7 @@ function pickVoice() {
 // iPhone（WebKit bug 191745）：cancel() 後立刻 speak() 可能整句被吞掉 →
 // 沒在說話就直接說（保持在點擊當下）；正在說話才中斷，稍等 120ms 再說，並呼叫 resume() 保險
 let sayTok = 0;
+const speaking = () => { try { return !!window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending); } catch (e) { return false; } };
 function say(text) {
   if (!db.settings.voice || !('speechSynthesis' in window)) return;
   const tok = ++sayTok;
@@ -305,10 +306,10 @@ function enterSeg(i, lead = '') {
   let words;
   if (seg.prep) {
     setPhase('prep', seg.prep);
-    const how = seg.side === null && seg.move.note ? `，${seg.move.note}` : '';
+    // 準備只有 3～5 秒：語音只唸動作名稱與姿勢提醒，做法（例：左右交替往前走）看畫面
     const tip = seg.move.voice ? `。${seg.move.voice}` : '';
     words = lead + (sameMove && seg.side === 1 ? `換邊${seg.move.sides ? '，' + seg.move.sides[1] : ''}`
-      : `${i ? '下一個，' : ''}${seg.move.name}${how}${tip}`);
+      : `${i ? '下一個，' : ''}${seg.move.name}${tip}`);
   } else {
     setPhase('go', seg.sec);
     words = lead + (seg.part ? seg.part.name : '開始');
@@ -332,7 +333,8 @@ function tick() {
     if (run.phase === 'prep') {
       setPhase('go', run.segs[run.i].sec);
       beep(1175, 220); buzz(80);
-      say(run.segs[run.i].part ? run.segs[run.i].part.name : '開始');
+      // 準備的提醒還沒唸完就不切斷，開始改由提示音與震動表示
+      if (!speaking()) say(run.segs[run.i].part ? run.segs[run.i].part.name : '開始');
       render();
     } else {
       beep(1320, 300); buzz(200);
