@@ -1,6 +1,6 @@
 'use strict';
 // 跑步暖身收操：動作內容整理自 YouTube「哲睿Jerry」新手友善特區（暖身、收操）與「光頭神童 李翰暄」動態伸展
-const VERSION = '1.6.3';
+const VERSION = '1.6.4';
 const KEY = 'warmcool-v1';
 const RING = 552.92;          // 2π × 88
 
@@ -661,7 +661,9 @@ $('#btnClear').addEventListener('click', () => {
 });
 
 // 切到別的 App 或關螢幕：自動暫停；回來時重新要求螢幕常亮
+// App 留在背景跨過午夜：回來時重新整理首頁與紀錄頁的「今天」
 document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) { renderHome(); renderLog(); }
   if (!run) return;
   if (document.hidden) { if (!run.paused) togglePause(); }
   else keepAwake(true);
