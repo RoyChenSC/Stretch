@@ -1,10 +1,10 @@
 /* ---------- 配色（顏色一律用這裡的變數） ---------- */
 :root {
   --bg: #F3F8F7; --surface: #FFFFFF; --surface-2: #E4EFED;
-  --text: #15302C; --muted: #5B7470; --line: #D5E4E1;
-  --accent: #0E7E73; --accent-text: #FFFFFF;
+  --text: #15302C; --muted: #566F6B; --line: #D5E4E1;
+  --accent: #0C746A; --accent-text: #FFFFFF;
   --warm: #E8622C; --warm-2: #F5A03A; --cool: #1676B8; --cool-2: #35B6C6;
-  --danger: #D93F3F;
+  --danger: #D13636;
   --warn-text: #A05F00; --warn-bg: #FCF0DA;
   /* 首頁卡片：白字對比 ≥ 4.5（WCAG AA） */
   --card-warm-1: #C94A16; --card-warm-2: #A8380E; --card-cool-1: #1A7F94; --card-cool-2: #125F9C;
@@ -326,14 +326,16 @@ svg.fig .cap { fill: var(--text); font-size: 15px; font-weight: 700; stroke: non
 .m-stage { border-radius: 18px; overflow: hidden; background: radial-gradient(circle at 50% 46%, var(--surface) 0, var(--surface-2) 68%); }
 .m-stage svg.fig { width: 100%; height: auto; }
 .m-cap { display: flex; align-items: center; width: max-content; max-width: calc(100% - 20px); margin: 12px auto 2px; padding: 5px 14px 5px 5px; border-radius: 999px; background: var(--surface); box-shadow: var(--shadow); font-size: 15px; font-weight: 700; }
-.m-cap i, .m-steps figcaption i { flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: var(--accent-text); font-style: normal; font-weight: 700; }
+.m-cap i, .m-steps .m-lbl i { flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: var(--accent-text); font-style: normal; font-weight: 700; }
 .m-cap i { width: 24px; height: 24px; margin-right: 8px; font-size: 13px; }
 .m-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
-.m-steps figure { margin: 0; padding: 4px 6px 8px; border-radius: 14px; background: var(--surface-2); border: 2px solid transparent; transition: border-color .2s; }
-.m-steps figure.on { border-color: var(--accent); }
+.m-steps button { display: flex; flex-direction: column; min-width: 0; padding: 4px 6px 8px; text-align: left; border-radius: 14px; background: var(--surface-2); border: 2px solid transparent; transition: border-color .2s; }
+.m-steps button.on { border-color: var(--accent); }
+.m-steps button[aria-pressed="true"] { background: var(--surface); }
+.m-tip { margin: 8px 0 0; font-size: 13px; color: var(--muted); text-align: center; }
 .m-steps svg.fig { width: 100%; height: auto; }
-.m-steps figcaption { display: flex; gap: 5px; margin-top: 4px; font-size: 13px; font-weight: 600; line-height: 1.4; }
-.m-steps figcaption i { width: 17px; height: 17px; font-size: 11px; }
+.m-steps .m-lbl { display: flex; gap: 5px; margin-top: 4px; font-size: 13px; font-weight: 600; line-height: 1.4; }
+.m-steps .m-lbl i { width: 17px; height: 17px; font-size: 11px; }
 .m-card h3 { display: flex; align-items: center; gap: 8px; margin: 20px 0 8px; font-size: 16px; }
 .m-card h3::before { content: ""; width: 4px; height: 16px; border-radius: 2px; background: var(--accent); }
 
@@ -356,7 +358,7 @@ svg.fig .cap { fill: var(--text); font-size: 15px; font-weight: 700; stroke: non
 .move .m-video { display: flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 14px; border-radius: 14px; background: var(--accent); color: var(--accent-text); font-size: 15px; font-weight: 700; }
 
 .m-facts dd, .m-cues span, .m-why, .m-levels span, .m-wrongs span, .m-foot { text-wrap: pretty; }
-.m-steps figcaption { text-wrap: balance; }
+.m-steps .m-lbl { text-wrap: balance; }
 
 /* 馬克操動畫：角度記號、移動路線、柔和的紅色標示 */
 svg.fig.flow .cap { display: none; }
@@ -366,3 +368,8 @@ svg.fig .mk-box { fill: var(--trail); fill-opacity: .28; stroke: var(--trail); s
 svg.fig .mk-guide { fill: none; stroke: var(--trail); stroke-width: 1.6; stroke-dasharray: 3 3.5; }
 svg.fig .mk-txt { fill: var(--warn-text); stroke: var(--surface); stroke-width: 2.6; paint-order: stroke; font-size: 9px; font-weight: 800; }
 .m-pic .mk-txt, .m-steps .mk-txt { display: none; }
+
+/* 手機橫放：動畫縮到一個畫面內，看得到全身 */
+@media (orientation: landscape) and (max-height: 500px) {
+  .m-stage svg.fig, .media-top svg.fig, .media-top img { max-height: calc(100vh - var(--tabbar-h) - 76px); }
+}

@@ -7,7 +7,7 @@
 //   kb／eb 膝、肘彎曲方向（-1 往前、1 往後），toe 腳掌角度（0＝平放朝前，正值往下＝墊腳）
 //   head 頭部額外偏轉（度，用於回頭看）
 // 連續動作（馬克操用）：anim.flow＝關鍵姿勢陣列，用平滑曲線串成循環，每個姿勢多了
-//   d 到下一個姿勢的秒數、s 目前是第幾步、hw 各紅色部位的濃度（對應 hl）、mk 角度記號的濃度（0～1）
+//   arm [遠側, 近側] 手擺動的角度（0＝朝下、正值往前；手肘固定 90 度，不寫 arm 就用 hands）、d 到下一個姿勢的秒數、s 目前是第幾步、hw 各紅色部位的濃度（對應 hl）、mk 角度記號的濃度（0～1）
 //   anim.stills＝分解圖用第幾個關鍵姿勢；anim.trail＝[起, 訖] 要畫移動路線的關鍵姿勢；anim.marks＝角度記號
 const FIG = (() => {
   const L = { torso: 56, neck: 17, head: 11, upper: 26, fore: 25, thigh: 40, shin: 40, foot: 13 };
@@ -166,7 +166,10 @@ const FIG = (() => {
   }
 
   // 連續動作：把關鍵姿勢攤平成數字，用不會超出範圍的三次曲線（單調 Hermite）串起來，停留處自然靜止
-  const flat = (k) => [...k.hip, k.t || 0, ...k.feet.flat(), ...k.hands.flat(), ...(k.toe || [0, 0]), k.mk || 0, ...k.hw];
+  // 手肘 90 度時手的位置：繞著肩膀轉 deg 度
+  const ARM_R = Math.hypot(L.upper, L.fore);
+  const arm = (hip, deg) => [hip[0] + ARM_R * Math.sin(rad(deg)), hip[1] - (L.torso - 4) + ARM_R * Math.cos(rad(deg))];
+  const flat = (k) => [...k.hip, k.t || 0, ...k.feet.flat(), ...(k.arm ? [k.arm[0], 0, k.arm[1], 0] : k.hands.flat()), ...(k.toe || [0, 0]), k.mk || 0, ...k.hw];
   const unflat = (v, s) => ({ hip: [v[0], v[1]], t: v[2], feet: [[v[3], v[4]], [v[5], v[6]]], hands: [[v[7], v[8]], [v[9], v[10]]],
     toe: [v[11], v[12]], mk: v[13], hw: v.slice(14), s });
   function flowOf(keys) {
@@ -184,8 +187,10 @@ const FIG = (() => {
     let t = sec % f.total, i = 0;
     while (i < f.n - 1 && t >= f.d[i]) t -= f.d[i++];
     const h = f.d[i], u = Math.min(1, t / h), j = (i + 1) % f.n, u2 = u * u, u3 = u2 * u;
-    return unflat(f.v[i].map((a, k) => (2 * u3 - 3 * u2 + 1) * a + (u3 - 2 * u2 + u) * h * f.m[i][k]
+    const P = unflat(f.v[i].map((a, k) => (2 * u3 - 3 * u2 + 1) * a + (u3 - 2 * u2 + u) * h * f.m[i][k]
       + (3 * u2 - 2 * u3) * f.v[j][k] + (u3 - u2) * h * f.m[j][k]), keys[i].s);
+    if (keys[i].arm) P.hands = P.hands.map((a) => arm(P.hip, a[0]));
+    return P;
   }
   // 連續動作的移動路線：近側腳從第 a 個到第 b 個關鍵姿勢走過的曲線
   function flowTrail(anim, uid) {
@@ -339,15 +344,22 @@ const FIG = (() => {
     live.forEach((svg) => {
       if (!svg.isConnected) { live.delete(svg); if (io) io.unobserve(svg); return; }   // 已移除的動畫
       if (!svg._vis || (!io && svg.getClientRects().length === 0)) return;          // 看不到的不畫
-      if (!svg._paused) svg._ms = (svg._ms || 0) + dt;                // 暫停時停在目前姿勢
-      draw(svg, reduce.matches ? stepPose(svg._anim, svg._ms || 0) : poseAt(svg._anim, svg._ms || 0));
+      if (!svg._paused && !svg._hold) svg._ms = (svg._ms || 0) + dt;                // 暫停時停在目前姿勢
+      draw(svg, svg._hold || (reduce.matches ? stepPose(svg._anim, svg._ms || 0) : poseAt(svg._anim, svg._ms || 0)));
       drawn++;
     });
     // 畫面上沒有動畫（首頁、紀錄、設定）時改成每 0.5 秒檢查一次，省電
     if (drawn) raf = requestAnimationFrame(frame);
     else { last = 0; raf = setTimeout(() => requestAnimationFrame(frame), 500); }
   }
+  // 連續動作停在第 i 步；i 為 null 時從那一步繼續
+  function hold(svg, i) {
+    const an = svg._anim;
+    svg._hold = i === null ? null : an.poses[i];
+    if (i !== null) svg._ms = reduce.matches ? i * 3000 : an.flow.slice(0, an.stills[i]).reduce((a, k) => a + k.d, 0) * 1000;
+    if (i !== null) draw(svg, svg._hold);   // 點了立刻停，不等下一格
+  }
   function start() { if (!raf) raf = requestAnimationFrame(frame); }
 
-  return { create, draw, solve, poseAt, start, GROUND };
+  return { create, draw, solve, poseAt, start, arm, hold, GROUND };
 })();

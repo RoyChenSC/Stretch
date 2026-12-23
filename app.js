@@ -1,6 +1,6 @@
 'use strict';
 // 跑步暖身收操：動作內容整理自 YouTube「哲睿Jerry」新手友善特區（暖身、收操）與「光頭神童 李翰暄」動態伸展
-const VERSION = '1.7.0';
+const VERSION = '1.7.1';
 const KEY = 'warmcool-v1';
 const RING = 552.92;          // 2π × 88
 
@@ -161,14 +161,19 @@ const ROUTINES = {
 
 // 馬克操（只有講解，不計時、不記錄）：依哲睿Jerry「馬克操ABC」整理
 // cues [重點, 說明]、wrongs [錯誤, 改法]、levels 循序練法 [影片秒數, 階段, 說明]；動畫為連續動作（見 fig.js 開頭說明）
-const M_FWD = [136, 48.5], M_BACK = [90, 82.5];      // 手肘 90 度：往前擺、往後擺的手
 const M_G = [100, 178], M_W = [[106, 88], [106, 90]];   // 站立腳、插腰的手
-const mk = (d, s, feet, o = {}) => ({ hip: [100, 99], hands: [[119, 74], [118, 76]], toe: [0, 0], mk: 0, hw: [0, 0], d, s, feet, ...o });
-// 兩腳輪流：up 抬起時腳的位置、rise 抬腿途中、fall 放下途中、toe 抬起時腳掌角度、t [停留, 放下, 著地, 著地後, 抬起] 秒數
+const mk = (d, s, feet, o = {}) => {
+  const k = { hip: [100, 99], toe: [0, 0], mk: 0, hw: [0, 0], d, s, feet, ...(o.hands ? {} : { arm: [36, 36] }), ...o };
+  return k.arm ? { ...k, hands: k.arm.map((a) => FIG.arm(k.hip, a)) } : k;
+};
+// 兩腳輪流：up 抬起時腳的位置、rise 抬腿途中、fall 放下途中、toe 抬起時腳掌角度、t [停留, 放下, 著地, 站穩, 離地, 抬起] 秒數
 const mSwap = (up, rise, fall, toe, t) => {
-  const A = { hands: [M_FWD, M_BACK], toe: [0, toe], mk: 1, hw: [0, 1] }, B = { hands: [M_BACK, M_FWD], toe: [toe, 0], mk: 1, hw: [1, 0] };
-  return [mk(t[0], 0, [M_G, up], A), mk(t[1], 1, [M_G, up], A), mk(t[2], 1, [M_G, fall]), mk(t[3], 1, [M_G, M_G], { hip: [100, 100] }), mk(t[4], 2, [rise, M_G]),
-    mk(t[0], 2, [up, M_G], B), mk(t[1], 1, [up, M_G], B), mk(t[2], 1, [fall, M_G]), mk(t[3], 1, [M_G, M_G], { hip: [100, 100] }), mk(t[4], 0, [M_G, rise])];
+  const half = (n) => {   // n＝1 近側腳先抬、0 遠側腳
+    const f = (p) => (n ? [M_G, p] : [p, M_G]), next = (p) => (n ? [p, M_G] : [M_G, p]), low = { hip: [100, 100] };
+    const U = { arm: n ? [88, -16] : [-16, 88], toe: n ? [0, toe] : [toe, 0], mk: 1, hw: n ? [0, 1] : [1, 0] }, after = n ? 2 : 0;
+    return [mk(t[0], n ? 0 : 2, f(up), U), mk(t[1], 1, f(up), U), mk(t[2], 1, f(fall)), mk(t[3], 1, f(M_G), low), mk(t[4], after, f(M_G), low), mk(t[5], after, next(rise))];
+  };
+  return [...half(1), ...half(0)];
 };
 const M_90 = { box: ['M111,81H121V91H111Z', 'M123,106H134V116H123Z', 'M145,124H155V134H145Z'], txt: [[124, 89, '90°'], [116, 126, '90°'], [158, 132, '90°']] };
 const M_UP = { hw: [1, 1], mk: 1, hands: M_W };
@@ -192,8 +197,8 @@ const MACH = {
       wrongs: [['屁股往下坐、身體往後倒', '身體打直，屁股往前推'], ['腳抬太低', '大腿抬到和地面平行'], ['手往後擺時，手肘打開了', '手肘一直保持 90 度']],
       levels: [[137, '原地', '站好，先把三個 90 度做對'], [200, '走路', '抬腿、換邊，慢慢往前走'], [234, '墊步', '一拍抬、一拍點，慢慢往前'],
         [281, '抓節奏', '跟不上時，單腳原地跳兩下，在空中換腳'], [304, '往前', '單腳兩下、空中換腳，邊做邊前進']],
-      anim: { labels: ['三個 90 度', '踩回身體正下方', '換另一腳'], hl: ['fL0', 'nL0'], stills: [0, 3, 5], marks: M_90,
-        flow: mSwap([140, 138], [106, 158], [128, 165], 0, [0.8, 0.24, 0.18, 0.16, 0.24]) } },
+      anim: { labels: ['三個 90 度', '踩回身體正下方', '換另一腳'], hl: ['fL0', 'nL0'], stills: [0, 3, 6], marks: M_90,
+        flow: mSwap([140, 138], [106, 158], [128, 165], 0, [1.1, 0.3, 0.25, 0.75, 0.2, 0.25]) } },
     { name: '下抓', say: '腳畫一個圓，往下抓回來', at: 329,
       why: '練習讓腳踩在身體下方，不要伸到身體前面才著地。',
       cues: [['抬腿', '先和 A 一樣，抬出三個 90 度'], ['放鬆', '小腿放鬆，不要用力往前踢'], ['畫圓', '腳往前、往下畫圓，抓回另一腳旁邊'], ['推臀', '腳抓回來時，屁股往前推']],
@@ -201,9 +206,9 @@ const MACH = {
       note: '有些國外教學會把小腿往前伸直再掃回來；這裡照影片的做法，小腿不踢出去。',
       levels: [[337, '放鬆', '雙手抱住大腿再放開，讓腳自然掉下來'], [371, '走路', '抬腿、畫圓，腳拉回另一腳旁邊'], [424, '墊步', '第一拍抬腿，第二拍畫圓下抓'], [482, '加強', '單腳做兩次，在空中換腳']],
       anim: { labels: ['三個 90 度', '小腿放鬆，往下畫圓', '抓回另一腳旁邊'], hl: ['nL0', 'nL1'], stills: [0, 3, 5], marks: M_90, trail: [1, 4], trailStill: 1,
-        flow: [mk(0.7, 0, [M_G, [140, 138]], M_UP), mk(0.26, 1, [M_G, [140, 138]], M_UP), mk(0.22, 1, [M_G, [146, 151]], { hands: M_W, hw: [1, 1], toe: [0, -6] }),
-          mk(0.2, 1, [M_G, [132, 167]], { hands: M_W, hw: [1, 1] }), mk(0.18, 2, [M_G, [115, 176]], { hands: M_W, hw: [1, 1] }), mk(0.6, 2, [M_G, [101, 178]], { hands: M_W, hw: [0.7, 0.7] }),
-          mk(0.26, 0, [M_G, [101, 178]], { hands: M_W, hw: [0.7, 0.7] }), mk(0.26, 0, [M_G, [106, 158]], { hands: M_W, hw: [1, 1] })] } },
+        flow: [mk(1.1, 0, [M_G, [140, 138]], M_UP), mk(0.45, 1, [M_G, [140, 138]], M_UP), mk(0.4, 1, [M_G, [146, 151]], { hands: M_W, hw: [1, 1], toe: [0, -6] }),
+          mk(0.4, 1, [M_G, [132, 167]], { hands: M_W, hw: [1, 1] }), mk(0.25, 2, [M_G, [115, 176]], { hands: M_W, hw: [1, 1] }), mk(1.1, 2, [M_G, [101, 178]], { hands: M_W, hw: [0.7, 0.7] }),
+          mk(0.3, 0, [M_G, [101, 178]], { hands: M_W, hw: [0.7, 0.7] }), mk(0.3, 0, [M_G, [106, 158]], { hands: M_W, hw: [1, 1] })] } },
     { name: '後收', say: '腳從屁股正下方直直收上來', at: 544,
       why: '讓腳離地後馬上收回來，不要拖在身體後面。',
       cues: [['夾腿', '大腿主動往上抬，大約 45 度就好'], ['放鬆', '小腿不出力，跟著大腿上來，腳踝在屁股正下方'], ['擺手', '手肘往後推，到髖關節旁邊就停'], ['踩下', '前腳掌先碰地，再換另一腳']],
@@ -211,9 +216,9 @@ const MACH = {
       note: '各家對 C 的教法不同，也有人練腳跟踢屁股或往後蹬；這裡照影片的做法。',
       levels: [[562, '認識', '大腿抬約 45 度，腳踝在屁股正下方'], [589, '走路', '夾腿、換邊，小腿跟著上來'], [629, '墊步', '一拍夾、一拍點，慢慢往前'],
         [670, '結合 A', '兩次 45 度（C），接一次 90 度（A）'], [702, '連續', '把上面的動作連起來，不停頓往前']],
-      anim: { labels: ['大腿抬 45 度', '踩回身體正下方', '換另一腳'], hl: ['fL0', 'nL0'], stills: [0, 3, 5],
+      anim: { labels: ['大腿抬 45 度', '踩回身體正下方', '換另一腳'], hl: ['fL0', 'nL0'], stills: [0, 3, 6],
         marks: { box: ['M100,99V131A32,32 0 0 0 122.6,121.6Z'], guide: 'M100,131V150', txt: [[125, 146, '45°']] },
-        flow: mSwap([100, 155.5], [101, 168], [100, 168], 38, [0.7, 0.2, 0.14, 0.14, 0.18]) } },
+        flow: mSwap([100, 155.5], [101, 168], [100, 168], 38, [1.1, 0.28, 0.2, 0.8, 0.18, 0.2]) } },
   ],
 };
 
@@ -540,6 +545,7 @@ function renderMoves() {
   vc.innerHTML = R.videos.map((v) => `<a class="video-card" href="${ytUrl(VIDEOS[v].id)}" target="_blank" rel="noopener">
     <span class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
     <span>${esc(VIDEOS[v].title)}<small>${esc(VIDEOS[v].who)}・在 YouTube 觀看完整影片</small></span></a>`).join('');
+  $('#photoNote').hidden = !R.moves.some((m) => m.photo);   // 沒有截圖（線上版、馬克操）就不提截圖版權
   if (R === MACH) { renderMach(); return; }
   $('#moveList').innerHTML = R.moves.map((m, k) => {
     const dose = `${m.perSide ? '每邊 ' : ''}${db.settings.sec} 秒`;
@@ -593,6 +599,7 @@ function renderMach() {
       <header class="m-head"><span class="m-no">${L[k]}</span><div><h2>${esc(m.name)}</h2><p>${esc(m.say)}</p></div></header>
       <div class="m-stage" data-mi="${k}"><p class="m-cap"></p></div>
       <div class="m-steps"></div>
+      <p class="m-tip" aria-live="polite"></p>
       <h3>怎麼做</h3>
       <ol class="m-cues">${m.cues.map(([t, x]) => `<li><b>${esc(t)}</b><span>${esc(x)}</span></li>`).join('')}</ol>
       <h3>常見錯誤</h3>
@@ -608,13 +615,23 @@ function renderMach() {
   $$('#moveList .m-stage').forEach((box) => {
     const { anim } = MACH.moves[+box.dataset.mi], cap = box.querySelector('.m-cap'), steps = box.nextElementSibling;
     const say = (i) => `<i>${i + 1}</i>${esc(anim.labels[i])}`;
+    const svg = FIG.create(anim), tip = steps.nextElementSibling;
+    let held = null;
+    // 點小圖：動畫停在那一步；再點一次繼續
+    const hold = (i) => {
+      held = i;
+      FIG.hold(svg, i);
+      [...steps.children].forEach((f, j) => f.setAttribute('aria-pressed', j === i));
+      tip.textContent = i === null ? '點小圖，可以停在那一步慢慢看' : '已停在這一步，再點一次繼續';
+    };
     anim.labels.forEach((_, i) => {
-      const f = document.createElement('figure');
-      f.innerHTML = `<figcaption>${say(i)}</figcaption>`;
+      const f = document.createElement('button');
+      f.innerHTML = `<span class="m-lbl">${say(i)}</span>`;
       f.prepend(FIG.create(anim, i));
+      f.addEventListener('click', () => hold(held === i ? null : i));
       steps.append(f);
     });
-    const svg = FIG.create(anim);
+    hold(null);
     // 動畫做到哪一步，上方文字與下方分解圖跟著亮
     svg._onStep = (i) => { cap.innerHTML = say(i); [...steps.children].forEach((f, j) => f.classList.toggle('on', j === i)); };
     svg._onStep(0);
