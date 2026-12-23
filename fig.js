@@ -6,6 +6,9 @@
 //   feet [[x,y],[x,y]]、hands [[x,y],[x,y]]：0＝遠側（淡色）、1＝近側（深色）；正面圖 0＝左、1＝右
 //   kb／eb 膝、肘彎曲方向（-1 往前、1 往後），toe 腳掌角度（0＝平放朝前，正值往下＝墊腳）
 //   head 頭部額外偏轉（度，用於回頭看）
+// 連續動作（馬克操用）：anim.flow＝關鍵姿勢陣列，用平滑曲線串成循環，每個姿勢多了
+//   d 到下一個姿勢的秒數、s 目前是第幾步、hw 各紅色部位的濃度（對應 hl）、mk 角度記號的濃度（0～1）
+//   anim.stills＝分解圖用第幾個關鍵姿勢；anim.trail＝[起, 訖] 要畫移動路線的關鍵姿勢；anim.marks＝角度記號
 const FIG = (() => {
   const L = { torso: 56, neck: 17, head: 11, upper: 26, fore: 25, thigh: 40, shin: 40, foot: 13 };
   const GROUND = 182;
@@ -155,17 +158,56 @@ const FIG = (() => {
     <circle class="blush" cx="-5.8" cy="3.8" r="1.9"/>
     <circle class="blush" cx="5.8" cy="3.8" r="1.9"/>`;
 
+  // 角度記號：box 淡色塊（直角、扇形）、guide 虛線、txt [x, y, 文字]
+  function markSvg(m) {
+    if (!m) return '';
+    return `<g class="mk">${m.guide ? `<path class="mk-guide" d="${m.guide}"/>` : ''}${m.box.map((d) => `<path class="mk-box" d="${d}"/>`).join('')}
+      ${m.txt.map(([x, y, t]) => `<text class="mk-txt" x="${x}" y="${y}">${t}</text>`).join('')}</g>`;
+  }
+
+  // 連續動作：把關鍵姿勢攤平成數字，用不會超出範圍的三次曲線（單調 Hermite）串起來，停留處自然靜止
+  const flat = (k) => [...k.hip, k.t || 0, ...k.feet.flat(), ...k.hands.flat(), ...(k.toe || [0, 0]), k.mk || 0, ...k.hw];
+  const unflat = (v, s) => ({ hip: [v[0], v[1]], t: v[2], feet: [[v[3], v[4]], [v[5], v[6]]], hands: [[v[7], v[8]], [v[9], v[10]]],
+    toe: [v[11], v[12]], mk: v[13], hw: v.slice(14), s });
+  function flowOf(keys) {
+    if (keys._f) return keys._f;
+    const n = keys.length, v = keys.map(flat), d = keys.map((k) => k.d);
+    const slope = v.map((a, i) => a.map((x, j) => (v[(i + 1) % n][j] - x) / d[i]));
+    const m = v.map((a, i) => a.map((_, j) => {
+      const p = slope[(i + n - 1) % n][j], q = slope[i][j];
+      return p * q <= 0 ? 0 : 2 * p * q / (p + q);
+    }));
+    return (keys._f = { n, v, d, m, total: d.reduce((a, b) => a + b, 0) });
+  }
+  function flowAt(keys, sec) {
+    const f = flowOf(keys);
+    let t = sec % f.total, i = 0;
+    while (i < f.n - 1 && t >= f.d[i]) t -= f.d[i++];
+    const h = f.d[i], u = Math.min(1, t / h), j = (i + 1) % f.n, u2 = u * u, u3 = u2 * u;
+    return unflat(f.v[i].map((a, k) => (2 * u3 - 3 * u2 + 1) * a + (u3 - 2 * u2 + u) * h * f.m[i][k]
+      + (3 * u2 - 2 * u3) * f.v[j][k] + (u3 - u2) * h * f.m[j][k]), keys[i].s);
+  }
+  // 連續動作的移動路線：近側腳從第 a 個到第 b 個關鍵姿勢走過的曲線
+  function flowTrail(anim, uid) {
+    const [a, b] = anim.trail, d = anim.flow.map((k) => k.d);
+    const at = (i) => d.slice(0, i).reduce((x, y) => x + y, 0);
+    const t0 = at(a), t1 = at(b), pt = [];
+    for (let i = 0; i <= 28; i++) pt.push(flowAt(anim.flow, t0 + (t1 - t0) * i / 28 - (i === 28 ? 1e-4 : 0)).feet[1]);
+    return `<polyline class="trail" points="${pts(pt)}" marker-end="url(#ah${uid})"/>`;
+  }
+
   let seq = 0;
 
   // still：只畫一個姿勢（分解圖用），不畫軌跡
   function create(anim, still) {
-    const labels = anim.labels || [];
+    const labels = anim.labels || [], flow = anim.flow;
+    if (flow) anim = { ...anim, poses: anim.stills.map((i) => flow[i]) };
     anim = { ...anim, poses: anim.poses.map((p, i) => ({ ...p, label: labels[i] ? `${'①②③④'[i]} ${labels[i]}` : '' })) };
     if (still !== undefined) anim = { ...anim, poses: [anim.poses[still]] };
     const uid = ++seq;   // 每個動畫自己的 ID，避免整頁重複（隱藏頁面裡的同名定義在部分瀏覽器會失效）
     const svg = document.createElementNS(NS, 'svg');
-    svg.setAttribute('viewBox', '0 -24 200 224');
-    svg.setAttribute('class', 'fig');
+    svg.setAttribute('viewBox', flow ? '13 6 174 184' : '0 -24 200 224');   // 連續動作的說明文字放在圖外，人物可以大一點
+    svg.setAttribute('class', flow ? 'fig flow' : 'fig');
     svg.setAttribute('aria-hidden', 'true');
     svg.innerHTML = `<defs>
         <marker id="ah${uid}" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
@@ -177,6 +219,7 @@ const FIG = (() => {
       ${(anim.props || []).map(propSvg).join('')}
       <ellipse class="shadow" cy="${GROUND + 1.5}" rx="30" ry="3.6"/>
       ${anim.trace && still === undefined ? tracePath(anim, uid) : ''}
+      ${anim.trail && (still === undefined || still === anim.trailStill) ? flowTrail(anim, uid) : ''}
       <g class="hls" filter="url(#soft${uid})">${(anim.hl || []).map(() => '<line class="hl"/>').join('')}</g>
       <g class="far arm">${ARM}</g>
       <g class="far leg">${LEG}</g>
@@ -184,6 +227,7 @@ const FIG = (() => {
       <g class="body"><path class="skin neckp"/><path class="shirt torso"/><path class="collar"/></g>
       <g class="headg">${anim.poses[0].view === 'front' ? HEAD_FRONT : HEAD_SIDE}</g>
       <g class="near arm">${ARM}</g>
+      ${markSvg(anim.marks)}
       <text class="cap" x="6" y="-7"></text>`;
     svg._anim = still === undefined && anim.poses.length > 1 ? anim : null;
     if (svg._anim) watch(svg);
@@ -201,7 +245,7 @@ const FIG = (() => {
       legs: [limb('.far.leg', ['thigh', 'shin', 'shorts', 'shoe']), limb('.near.leg', ['thigh', 'shin', 'shorts', 'shoe'])],
       arms: [limb('.far.arm', ['upper', 'fore', 'palm', 'sleeve']), limb('.near.arm', ['upper', 'fore', 'palm', 'sleeve'])],
       neck: g('.neckp'), torso: g('.torso'), collar: g('.collar'), headg: g('.headg'), shadow: g('.shadow'),
-      hl: svg.querySelectorAll('.hl'), cap: g('.cap'),
+      hl: svg.querySelectorAll('.hl'), cap: g('.cap'), mk: g('.mk'),
     };
     return svg._q;
   }
@@ -250,6 +294,9 @@ const FIG = (() => {
       const [p, r] = segOf(s, ids[i]);
       ln.setAttribute('x1', p[0]); ln.setAttribute('y1', p[1]); ln.setAttribute('x2', r[0]); ln.setAttribute('y2', r[1]);
     });
+    if (P.hw) Q.hl.forEach((ln, i) => { ln.style.opacity = (P.hw[i] * 0.5).toFixed(2); });
+    if (Q.mk) Q.mk.style.opacity = (P.mk || 0).toFixed(2);
+    if (svg._onStep && svg._s !== P.s) { svg._s = P.s; svg._onStep(P.s); }   // 換到下一步時通知外面的說明文字
     const capEl = svg._capEl || Q.cap;   // _capEl：外部指定的說明文字位置
     if (capEl.textContent !== (P.label || '')) capEl.textContent = P.label || '';
   }
@@ -258,6 +305,7 @@ const FIG = (() => {
 
   // 依時間算出姿勢：每段 move 秒移動、hold 秒停留，依 poses 順序循環
   function poseAt(anim, ms) {
+    if (anim.flow) return flowAt(anim.flow, ms / 1000);
     const ps = anim.poses;
     const mv = (anim.move || 1) * 1000, hold = (anim.hold || 0) * 1000;
     const seq = anim.loop ? ps.map((_, i) => [i, (i + 1) % ps.length])
