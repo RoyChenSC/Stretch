@@ -103,6 +103,7 @@ main { max-width: 520px; margin: 0 auto; }
 .move .why { margin: 6px 0 0; font-size: 13px; color: var(--muted); line-height: 1.6; }
 .move .why b { color: var(--text); }
 .p-cues li.warn { color: var(--warn-text); }
+.p-cues li.warn::before { left: 3px; }
 
 .move a { display: inline-block; margin-top: 6px; font-size: 13px; color: var(--accent); text-decoration: none; }
 
@@ -193,43 +194,76 @@ main { max-width: 520px; margin: 0 auto; }
 .f-body .f-tip { margin-top: 14px; color: var(--text); font-size: 15px; max-width: 300px; }
 .big-btn { flex: none; min-height: 56px; border-radius: 18px; background: var(--phase); color: #fff; font-size: 18px; font-weight: 700; }
 
-/* ---------- 小人動畫、照片 ---------- */
-svg.fig { display: block; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-svg.fig .ground { stroke: var(--line); stroke-width: 3; }
-svg.fig .prop { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.5; }
-svg.fig .prop.soft { fill: var(--line); stroke: none; }
-svg.fig .floor, svg.fig .shadow, svg.fig .skin, svg.fig .shirt, svg.fig .shorts, svg.fig .shoe, svg.fig .hair,
-svg.fig .ear, svg.fig .eye, svg.fig .glint, svg.fig .blush { stroke: none; }
-svg.fig .ear { fill: var(--skin2); }
-svg.fig .earin { fill: none; stroke: #C48C69; stroke-width: 0.8; stroke-linecap: round; }
-svg.fig .eye { fill: #2B2A33; }
-svg.fig .glint { fill: #fff; }
-svg.fig .brow { fill: none; stroke: var(--hair); stroke-width: 1.1; stroke-linecap: round; }
-svg.fig .mouth { fill: none; stroke: #B65F4A; stroke-width: 1; stroke-linecap: round; }
-svg.fig .nosel { fill: none; stroke: #CF9673; stroke-width: 0.9; stroke-linecap: round; }
-svg.fig .blush { fill: #F4978E; opacity: .4; }
-svg.fig .collar { fill: none; stroke: rgba(255, 255, 255, .45); stroke-width: 1.6; stroke-linecap: round; }
-svg.fig .floor { fill: var(--surface-2); opacity: .7; }
-svg.fig .shadow { fill: #000; opacity: .12; }
+/* ---------- 人物動畫、照片 ---------- */
+svg.fig { display: block; fill: none; stroke: none; stroke-linecap: round; stroke-linejoin: round; }
+/* 場景 */
+svg.fig .fl0 { stop-color: var(--floor); stop-opacity: 1; }
+svg.fig .fl1 { stop-color: var(--floor); stop-opacity: 0; }
+svg.fig .prop > rect { fill: var(--prop); }
+svg.fig .prop .pl { stroke: #fff; stroke-width: 1.6; opacity: .45; }
+svg.fig .prop.mat { fill: var(--mat); }
+/* 身體：遠側的手腳暗一點，正面與背面圖左右同色 */
 svg.fig .skin { fill: var(--skin); }
 svg.fig .shirt { fill: var(--shirt); }
 svg.fig .shorts { fill: var(--shorts); }
+svg.fig.side .far .skin { fill: var(--skin2); }
+svg.fig.side .far .shirt { fill: var(--shirt2); }
+svg.fig.side .far .shorts { fill: var(--shorts2); }
+svg.fig.side .far .sock { fill: #D8DEE6; }
+svg.fig .neckp { fill: var(--skin2); }
+svg.fig .hem, svg.fig .fold { stroke: #04211E; stroke-width: 1; opacity: .2; }
+svg.fig .collar { stroke: #fff; stroke-width: 1.7; opacity: .5; }
+svg.fig .kn, svg.fig .fing, svg.fig .nosel, svg.fig .earin { stroke: var(--skin3); stroke-width: .9; }
+svg.fig .sock { fill: #F7F9FB; }
+svg.fig .stripe { stroke: var(--shirt); stroke-width: .9; }
 svg.fig .shoe { fill: var(--shoe); }
+svg.fig .shoe-s { fill: var(--sole); }
+svg.fig .shoe-l { stroke: #fff; stroke-width: 1; opacity: .85; }
+svg.fig .shoe-a { stroke: var(--shoe-a); stroke-width: 1.2; }
+svg.fig .shoe-g { fill: var(--shoe-a); }
+svg.fig .shoe-t { stroke: #fff; stroke-width: .8; opacity: .7; }
+/* 頭部 */
 svg.fig .hair { fill: var(--hair); }
-svg.fig .far .skin { fill: var(--skin2); }
-svg.fig .far .shirt { fill: var(--shirt2); }
-svg.fig .far .shorts { fill: var(--shorts2); }
-svg.fig .far .shoe { fill: var(--shoe2); }
-:root { --skin: #F3C9A6; --skin2: #DCA883; --shirt: #2A9D8F; --shirt2: #1E776C; --shorts: #33415A; --shorts2: #262F42;
-  --shoe: #5C6B80; --shoe2: #48566A; --hair: #2B2A33; }
-@media (prefers-color-scheme: dark) { :root { --shorts: #4A5A78; --shorts2: #36425A; --shoe: #C9D3DE; --shoe2: #9AA6B2; --hair: #15141A; } }
-.player.warm svg.fig { --shirt: var(--warm); --shirt2: #A8441C; }
+svg.fig .hairl { stroke: #fff; stroke-width: 1; opacity: .16; }
+svg.fig .ear, svg.fig .jaw { fill: var(--skin2); }
+svg.fig .jaw { opacity: .7; }
+svg.fig .eye { fill: #2B2A33; }
+svg.fig .glint { fill: #fff; }
+svg.fig .lash { stroke: #2B2A33; stroke-width: .8; }
+svg.fig .brow { stroke: var(--hair); stroke-width: 1.1; }
+svg.fig .mouth { stroke: #B65F4A; stroke-width: 1; }
+svg.fig .blush { fill: #F4978E; opacity: .4; }
+/* 伸展的肌肉：外圈淡光暈、紅色肌肉、白色肌纖維 */
+svg.fig .mu-g { fill: #FF5A47; stroke: #FF5A47; stroke-width: 3.4; opacity: .28; }
+svg.fig .mu-f { stroke: #FFE3DC; stroke-width: .75; opacity: .85; }
+/* 流暢：動畫自己一層；捲到畫面外的卡片不參與重畫 */
+.media-top svg.fig, .fig-box svg.fig, .m-stage svg.fig { will-change: transform; }
+.fig-box svg.fig { animation: figin .28s ease-out; }
+@keyframes figin { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .fig-box svg.fig { animation: none; } }
+.move { content-visibility: auto; contain-intrinsic-size: auto 1250px; }
+.steps svg.fig, .m-steps svg.fig, .m-flow svg.fig, .mus-map { content-visibility: auto; }
+.mus-map { aspect-ratio: 360 / 262; }
+
+/* 肌肉圖 */
+svg.bodymap { display: block; width: 100%; height: auto; }
+svg.bodymap svg.fig { overflow: hidden; }
+svg.bodymap .floor, svg.bodymap .sha { display: none; }
+svg.bodymap .bm-l { stroke: var(--muted); stroke-width: 1; opacity: .8; }
+svg.bodymap .bm-d { fill: #D92D2D; stroke: #fff; stroke-width: 1; }
+svg.bodymap .bm-d.sub { fill: #F28B7D; }
+svg.bodymap text { stroke: none; fill: var(--text); }
+svg.bodymap .bm-n { font-size: 12.5px; font-weight: 700; }
+svg.bodymap .bm-n.sub { font-weight: 500; fill: var(--muted); }
+svg.bodymap .bm-t { font-size: 11.5px; fill: var(--muted); text-anchor: middle; }
+svg.fig .trail { stroke: var(--trail); stroke-width: 2.2; stroke-dasharray: 5 5; }
+svg.fig .ahead { fill: var(--trail); }
+svg.fig .cap { fill: var(--text); font-size: 15px; font-weight: 700; }
+:root { --skin: #F6CFAE; --skin2: #E0AE8A; --skin3: #C48A66; --shirt: #22A093; --shirt2: #17766C; --shorts: #33415A; --shorts2: #232D42;
+  --shoe: #3E6FB5; --shoe-a: #FF9F45; --sole: #F2F5F8; --hair: #35303A; --floor: #C9DDD9; --prop: #B9CBC8; --mat: #7FB9AF; --trail: #E39B1A; }
+@media (prefers-color-scheme: dark) { :root { --shorts: #55678A; --shorts2: #3B4865; --shoe: #5B8FD9; --hair: #4A4350; --floor: #35514C; --prop: #4A625E; --mat: #3F7A70; } }
+.player.warm svg.fig { --shirt: var(--warm); --shirt2: #A8441C; --shoe-a: #22A093; }
 .player.cool svg.fig { --shirt: var(--cool); --shirt2: #10558A; }
-svg.fig .hl { stroke: var(--hl); stroke-width: 26; stroke-linecap: round; opacity: .55; }
-svg.fig .trail { fill: none; stroke: var(--trail); stroke-width: 2.2; stroke-dasharray: 5 5; }
-svg.fig .ahead { fill: var(--trail); stroke: none; }
-svg.fig .cap { fill: var(--text); font-size: 15px; font-weight: 700; stroke: none; }
-:root { --hl: #FF4D4D; --trail: #E39B1A; }
 
 .stage { position: relative; width: 100%; margin: 8px 0; flex: 1 1 auto; min-height: 130px; max-height: 400px; display: flex; }
 .fig-box { position: relative; width: 100%; flex: 1; min-height: 0; background: var(--surface); border-radius: 20px; box-shadow: var(--shadow); overflow: hidden; display: grid; place-items: center; }
@@ -243,13 +277,30 @@ svg.fig .cap { fill: var(--text); font-size: 15px; font-weight: 700; stroke: non
 .stage .ring-txt b { font-size: min(10vw, 6vh, 42px); }
 .stage .ring-txt b.small { font-size: min(5.5vw, 3.6vh, 22px); }
 .stage .ring-txt small { font-size: 11px; padding: 0 6px; margin-top: 0; }
+@media (max-width: 369px), (max-height: 590px) { .stage .ring-txt small span { display: none; } }   /* 圈太小，放不下提示字 */
 
 .media { margin-top: 10px; }
 .media-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; }
 .media-top svg.fig, .media-top img { width: 100%; height: auto; aspect-ratio: 200 / 224; border-radius: 14px; background: var(--surface-2); object-fit: cover; }
-.steps { display: flex; gap: 6px; margin-top: 6px; }
-.steps svg.fig { flex: 1 1 0; min-width: 0; height: auto; aspect-ratio: 200 / 224; border-radius: 12px; background: var(--surface-2); }
-.steps svg.fig .cap { font-size: 19px; }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
+.steps.n2, .steps.n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.steps figure { margin: 0; border-radius: 12px; background: var(--surface-2); overflow: hidden; }
+.steps svg.fig { width: 100%; height: auto; aspect-ratio: 200 / 224; }
+.steps svg.fig .cap { display: none; }
+.steps figcaption { display: flex; gap: 5px; padding: 0 8px 9px; font-size: 13px; line-height: 1.45; font-weight: 600; }
+.steps figcaption span { word-break: keep-all; overflow-wrap: anywhere; }   /* 盡量在標點換行，不拆開詞 */
+.steps figcaption b { flex: none; width: 18px; height: 18px; margin-top: 1px; border-radius: 50%; background: var(--accent); color: var(--accent-text); font-size: 11px; line-height: 18px; text-align: center; }
+@media (max-width: 389px) {   /* 小手機：三格小圖太窄，編號放上面、文字置中 */
+  .steps.n3 figcaption { display: block; padding: 0 4px 8px; text-align: center; }
+  .steps.n3 figcaption b { display: block; margin: 0 auto 3px; }
+}
+.mus { margin-top: 10px; padding: 10px 10px 8px; border: 1px solid var(--line); border-radius: 14px; }
+.mus h3 { margin: 0 0 4px; font-size: 14px; }
+.m-card .mus h3 { margin-top: 2px; }
+.mus ul { list-style: none; margin: 6px 0 0; padding: 0; font-size: 13px; line-height: 1.7; }
+.mus li b { display: inline-block; margin-right: 6px; padding: 0 8px; border-radius: 999px; background: #D92D2D; color: #fff; font-size: 11px; line-height: 19px; }
+.mus li.sub b { background: #FBD9D3; color: #8F1F1A; }
+.mus small { color: var(--muted); font-size: 12px; }
 .move .links { display: flex; flex-wrap: wrap; gap: 0 14px; }
 .move .links a { display: inline-flex; align-items: center; min-height: 44px; margin-top: 0; }
 .src-note { margin: -4px 4px 12px; }
